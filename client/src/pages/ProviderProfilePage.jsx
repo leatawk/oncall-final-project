@@ -210,19 +210,21 @@ export default function ProviderProfilePage() {
             <aside className="profile-aside">
               <div className="panel profile-contact">
                 <h2 className="panel-title">Contact</h2>
+                {Object.values(p.contact).some(Boolean) && (
                 <ul className="contact-list">
                   {p.contact.phone && <li><Phone size={18} aria-hidden="true" /> <a href={`tel:${p.contact.phone.replace(/\s/g, '')}`}>{p.contact.phone}</a></li>}
                   {p.contact.whatsapp && <li><MessageCircle size={18} aria-hidden="true" /> <a href={waLink(p.contact.whatsapp)} target="_blank" rel="noreferrer">WhatsApp {p.contact.whatsapp}</a></li>}
                   {p.contact.email && <li><Mail size={18} aria-hidden="true" /> <a href={`mailto:${p.contact.email}`}>{p.contact.email}</a></li>}
                   {p.contact.website && <li><Globe size={18} aria-hidden="true" /> <a href={p.contact.website} target="_blank" rel="noreferrer">{p.contact.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>}
                 </ul>
-                {!Object.values(p.contact).some(Boolean) && <p className="muted">No contact details listed. Send a request or a message instead.</p>}
+                )}
+                {!Object.values(p.contact).some(Boolean) && !p.isSample && <p className="muted">No contact details listed. Send a request or a message instead.</p>}
                 {canMessage && (
                   <button type="button" className="button button-secondary button-block" onClick={openChat} disabled={chat.busy}>
                     {chat.busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />} Message {p.displayName}
                   </button>
                 )}
-                {p.isSample && <p className="field-hint">This is a sample listing, so it cannot receive messages.</p>}
+                {p.isSample && <p className="muted">This is a sample listing: it has no contact details and cannot receive messages. Real businesses that sign up and are approved show a Message button here.</p>}
                 <ErrorMessage error={chat.error} />
               </div>
 
