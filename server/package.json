@@ -1,0 +1,31 @@
+{
+  "name": "oncall-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OnCall API \u2014 Express + PostgreSQL/PostGIS",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "db:migrate": "node database/migrate.js",
+    "db:seed": "node database/seed.js",
+    "db:samples": "node database/samples.js",
+    "db:samples:remove": "node database/samples.js --remove",
+    "admin:create": "node database/create-admin.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  }
+}
