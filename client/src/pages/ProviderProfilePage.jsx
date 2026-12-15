@@ -97,7 +97,7 @@ export default function ProviderProfilePage() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [chat, setChat] = useState({ busy: false, error: null })
-  const canMessage = p && user?.role === 'customer' && p.status === 'verified' && !p.isSample
+  const canMessage = p && user?.role === 'customer' && p.status === 'verified'
   async function openChat() {
     setChat({ busy: true, error: null })
     try {
@@ -218,13 +218,19 @@ export default function ProviderProfilePage() {
                   {p.contact.website && <li><Globe size={18} aria-hidden="true" /> <a href={p.contact.website} target="_blank" rel="noreferrer">{p.contact.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>}
                 </ul>
                 )}
-                {!Object.values(p.contact).some(Boolean) && !p.isSample && <p className="muted">No contact details listed. Send a request or a message instead.</p>}
+                {!Object.values(p.contact).some(Boolean) && <p className="muted">No contact details listed. Send a request or a message instead.</p>}
                 {canMessage && (
                   <button type="button" className="button button-secondary button-block" onClick={openChat} disabled={chat.busy}>
                     {chat.busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />} Message {p.displayName}
                   </button>
                 )}
-                {p.isSample && <p className="muted">This is a sample listing: it has no contact details and cannot receive messages. Real businesses that sign up and are approved show a Message button here.</p>}
+                {p.sampleLogin && (
+                  <p className="sample-login">
+                    Sample business. To answer its messages, open a private window and log in as{' '}
+                    <strong>{p.sampleLogin.email}</strong> with the password <strong>{p.sampleLogin.password}</strong>.
+                    This works only on your development server.
+                  </p>
+                )}
                 <ErrorMessage error={chat.error} />
               </div>
 

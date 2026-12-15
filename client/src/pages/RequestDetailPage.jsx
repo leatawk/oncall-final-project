@@ -232,11 +232,9 @@ export default function RequestDetailPage() {
                     <Link to={`/providers/${x.providerId}`}>{x.displayName}</Link> {x.isSample && <SampleBadge />}
                     <span className="muted">{formatDistance(x.distanceMeters)}</span>
                     <span className="status status-quiet">{RECIPIENT[x.status] ?? x.status}</span>
-                    {!x.isSample && (
-                      <button type="button" className="link-button" disabled={Boolean(action.busy)} onClick={() => message(x.providerId)}>
-                        <MessageCircle size={16} aria-hidden="true" /> Message
-                      </button>
-                    )}
+                    <button type="button" className="link-button" disabled={Boolean(action.busy)} onClick={() => message(x.providerId)}>
+                      <MessageCircle size={16} aria-hidden="true" /> Message
+                    </button>
                   </li>
                 ))}
               </ul>

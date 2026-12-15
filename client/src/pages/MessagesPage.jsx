@@ -182,7 +182,7 @@ function Thread({ id, me, onActivity }) {
         <PartyPicture other={c.other} size="md" />
         <div className="thread-who">
           <h2>
-            {c.other.kind === 'business' && !c.other.isSample ? <Link to={`/providers/${c.other.id}`}>{c.other.name}</Link> : c.other.name}
+            {c.other.kind === 'business' ? <Link to={`/providers/${c.other.id}`}>{c.other.name}</Link> : c.other.name}
             {c.other.isSample && <> <SampleBadge /></>}
           </h2>
           {c.requestId && (
@@ -237,33 +237,29 @@ function Thread({ id, me, onActivity }) {
         </ol>
       </div>
 
-      {c.other.isSample ? (
-        <p className="thread-note">Sample listings cannot reply to messages.</p>
-      ) : (
-        <form className="composer" onSubmit={send}>
-          <label htmlFor="composer-input" className="visually-hidden">Message to {c.other.name}</label>
-          <textarea
-            id="composer-input"
-            ref={textarea}
-            rows={1}
-            maxLength={4000}
-            value={draft}
-            placeholder="Write a message"
-            onChange={(e) => {
-              setDraft(e.target.value)
-              e.target.style.height = 'auto'
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e)
-            }}
-          />
-          <button type="submit" className="button button-primary composer-send" disabled={sending || !draft.trim()}>
-            {sending ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
-            <span className="composer-send-label">Send</span>
-          </button>
-        </form>
-      )}
+      <form className="composer" onSubmit={send}>
+        <label htmlFor="composer-input" className="visually-hidden">Message to {c.other.name}</label>
+        <textarea
+          id="composer-input"
+          ref={textarea}
+          rows={1}
+          maxLength={4000}
+          value={draft}
+          placeholder="Write a message"
+          onChange={(e) => {
+            setDraft(e.target.value)
+            e.target.style.height = 'auto'
+            e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e)
+          }}
+        />
+        <button type="submit" className="button button-primary composer-send" disabled={sending || !draft.trim()}>
+          {sending ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
+          <span className="composer-send-label">Send</span>
+        </button>
+      </form>
       {sendError && <div className="thread-padded"><ErrorMessage error={sendError} /></div>}
     </div>
   )
