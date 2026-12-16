@@ -4,7 +4,7 @@
 // checks every 15 seconds instead.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Send, MessageCircle, Loader2, CheckCheck, Check, FileText } from 'lucide-react'
+import { ArrowLeft, Send, MessageCircle, Loader2, CheckCheck, Check, FileText, Bot } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useRealtime, useRealtimeEvent } from '../context/RealtimeContext.jsx'
 import { fetchConversations, fetchConversation, sendMessage, markConversationRead } from '../api/chat.api.js'
@@ -16,6 +16,16 @@ import Loading from '../components/ui/Loading.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 
 const POLL_MS = 15000
+
+// A reference for each message being sent; kept until the send succeeds, so a retry reuses it
+function newClientRef() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID()
+  const b = window.crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
 
 // "14:05" today, "Mon" this week, "12 Dec" before that
 function shortTime(iso) {
@@ -50,7 +60,7 @@ function ConversationList({ conversations, activeId }) {
               {c.requestTitle && <span className="convo-about">{c.requestTitle}</span>}
               <span className="convo-bottom">
                 <span className="convo-last">
-                  {c.lastMessage ? `${c.lastMessage.mine ? 'You: ' : ''}${c.lastMessage.body}` : 'No messages yet'}
+                  {c.lastMessage ? `${c.lastMessage.automated ? 'Automatic reply: ' : c.lastMessage.mine ? 'You: ' : ''}${c.lastMessage.body}` : 'No messages yet'}
                 </span>
                 {c.unread > 0 && <span className="badge-count" aria-label={`${c.unread} unread`}>{c.unread}</span>}
               </span>
@@ -73,6 +83,7 @@ function Thread({ id, me, onActivity }) {
   const keepOffset = useRef(null)
   const { connected } = useRealtime()
   const textarea = useRef(null)
+  const pendingRef = useRef(null) // reference of the message being sent (see newClientRef)
 
   const lastId = state.messages.at(-1)?.id
 
@@ -94,6 +105,7 @@ function Thread({ id, me, onActivity }) {
     stickToBottom.current = true
     setState({ conversation: null, messages: [], hasMore: false, error: null, loading: true })
     setDraft('')
+    pendingRef.current = null
     load(ctrl.signal)
     return () => ctrl.abort()
   }, [id, load])
@@ -152,10 +164,15 @@ function Thread({ id, me, onActivity }) {
     if (!body || sending) return
     setSending(true)
     setSendError(null)
+    pendingRef.current ??= newClientRef()
     try {
-      const { message } = await sendMessage(id, body)
+      const { message, autoReply } = await sendMessage(id, body, pendingRef.current)
+      pendingRef.current = null
       stickToBottom.current = true
-      setState((s) => (s.messages.some((m) => m.id === message.id) ? s : { ...s, messages: [...s.messages, message] }))
+      setState((s) => {
+        const add = [message, autoReply].filter((m) => m && !s.messages.some((x) => x.id === m.id))
+        return add.length ? { ...s, messages: [...s.messages, ...add] } : s
+      })
       setDraft('')
       onActivity()
     } catch (err) {
@@ -172,7 +189,7 @@ function Thread({ id, me, onActivity }) {
   if (!c) return null
 
   const theirRead = c.otherLastReadMessageId ?? 0
-  const lastMine = [...state.messages].reverse().find((m) => m.senderId === me)
+  const lastMine = [...state.messages].reverse().find((m) => m.senderId === me && !m.automated)
   let lastDay = null
 
   return (
@@ -218,8 +235,13 @@ function Thread({ id, me, onActivity }) {
             return (
               <li key={m.id} className="bubble-row-wrap">
                 {showDay && <p className="bubble-day"><span>{day}</span></p>}
-                <div className={`bubble-row ${mine ? 'is-mine' : 'is-theirs'}`}>
+                <div className={`bubble-row ${mine ? 'is-mine' : 'is-theirs'} ${m.automated ? 'is-auto' : ''}`}>
                   <div className="bubble">
+                    {m.automated && (
+                      <p className="bubble-auto-label">
+                        <Bot size={15} aria-hidden="true" /> {mine ? 'Automatic reply, sent for you' : 'Automatic reply'}
+                      </p>
+                    )}
                     <p className="bubble-text">{m.body}</p>
                     <span className="bubble-meta">
                       <time dateTime={m.createdAt}>{clockTime(m.createdAt)}</time>
@@ -248,6 +270,7 @@ function Thread({ id, me, onActivity }) {
           placeholder="Write a message"
           onChange={(e) => {
             setDraft(e.target.value)
+            pendingRef.current = null // a changed message is a new message
             e.target.style.height = 'auto'
             e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`
           }}

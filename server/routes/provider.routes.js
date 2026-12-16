@@ -7,7 +7,7 @@ import { validate } from '../middleware/validation.middleware.js';
 import { requireAuth, optionalAuth } from '../middleware/auth.middleware.js';
 import { requireRole } from '../middleware/role.middleware.js';
 import { searchQueryDto, profileQueryDto, reviewsQueryDto, featuredQueryDto } from '../dto/provider.request.dto.js';
-import { businessProfileDto, businessServicesDto, businessHoursDto, logoDto } from '../dto/business.request.dto.js';
+import { businessProfileDto, businessServicesDto, businessHoursDto, logoDto, autoReplyDto } from '../dto/business.request.dto.js';
 import { idParamDto, serviceAreaDto } from '../dto/location.request.dto.js';
 import { reviewBodyDto } from '../dto/review.request.dto.js';
 
@@ -27,6 +27,7 @@ router.get('/me', ...own, biz.getOwn);
 router.put('/me', ...own, validate(businessProfileDto), biz.updateDetails);
 router.put('/me/services', ...own, validate(businessServicesDto), biz.replaceServices);
 router.put('/me/hours', ...own, validate(businessHoursDto), biz.replaceHours);
+router.put('/me/auto-reply', ...own, validate(autoReplyDto), biz.setAutoReply);
 router.put('/me/logo', ...own, validate(logoDto), biz.setLogo);
 router.delete('/me/logo', ...own, biz.removeLogo);
 

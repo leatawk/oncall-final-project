@@ -2,7 +2,7 @@
 // popular services, highly rated services and popular businesses. Everything comes from
 // the database: categories, review averages and businesses are never made up here.
 import { Link } from 'react-router-dom'
-import { ChevronRight, X, Clock3, ShieldCheck, CircleAlert, BadgeCheck, MessageCircle, Star, Briefcase } from 'lucide-react'
+import { ChevronRight, X, Clock3, ShieldCheck, CircleAlert, BadgeCheck, Briefcase } from 'lucide-react'
 import Stars from '../components/ui/Stars.jsx'
 import BusinessLogo from '../components/ui/BusinessLogo.jsx'
 import SampleBadge from '../components/ui/SampleBadge.jsx'
@@ -175,11 +175,6 @@ export default function HomePage() {
             <div className="home-search-card">
               <ServiceSearchBar variant="hero" placeInputId={PLACE_INPUT_ID} />
             </div>
-            <ul className="home-promises">
-              <li><ShieldCheck size={18} aria-hidden="true" /> Every business is approved first</li>
-              <li><Star size={18} aria-hidden="true" /> Ratings from real customers</li>
-              <li><MessageCircle size={18} aria-hidden="true" /> Chat before you book</li>
-            </ul>
           </div>
 
           <MapPreview
@@ -253,7 +248,7 @@ export default function HomePage() {
               <h2 id="pro-band-title">Do you offer a service?</h2>
               <p>List your business on OnCall, get requests from customers near you and chat with them.</p>
             </div>
-            <Link to="/for-professionals" className="button button-accent">Become a provider</Link>
+            <Link to="/for-professionals" className="button button-primary">Become a provider</Link>
           </div>
         </section>
       )}

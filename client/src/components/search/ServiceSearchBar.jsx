@@ -285,7 +285,7 @@ export default function ServiceSearchBar({ variant = 'hero', initialText = '', k
           )}
         </div>
 
-        <button type="submit" className="button button-accent search-submit" disabled={resolving}>
+        <button type="submit" className="button button-primary search-submit" disabled={resolving}>
           {resolving ? <Loader2 size={20} className="spin" aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}
           {resolving ? 'Finding the place…' : 'Search'}
         </button>

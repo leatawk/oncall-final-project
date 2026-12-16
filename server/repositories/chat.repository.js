@@ -25,14 +25,18 @@ const CONVERSATION = `
     JOIN provider_profiles pp ON pp.user_id = c.provider_id
     LEFT JOIN service_requests sr ON sr.id = c.request_id`;
 
+// The list shows each conversation's last message. A business does not see its own automatic
+// reply there, so the customer's message stays visible in its list.
 export async function listForUser(userId) {
   const { rows } = await query(
     `SELECT x.*, lm.id AS last_id, lm.body AS last_body, lm.sender_id AS last_sender_id, lm.created_at AS last_at,
+            lm.sender_type AS last_sender_type,
             (SELECT count(*)::int FROM messages m
               WHERE m.conversation_id = x.id AND m.sender_id <> $1 AND m.id > COALESCE(x.my_last_read_id, 0)) AS unread
        FROM (${CONVERSATION}) x
-       LEFT JOIN LATERAL (SELECT m.id, m.body, m.sender_id, m.created_at FROM messages m
-                           WHERE m.conversation_id = x.id ORDER BY m.id DESC LIMIT 1) lm ON TRUE
+       LEFT JOIN LATERAL (SELECT m.id, m.body, m.sender_id, m.created_at, m.sender_type FROM messages m
+                           WHERE m.conversation_id = x.id AND NOT (m.sender_type = 'automated' AND m.sender_id = $1)
+                           ORDER BY m.id DESC LIMIT 1) lm ON TRUE
       ORDER BY COALESCE(x.last_message_at, x.created_at) DESC
       LIMIT 200`,
     [userId],
@@ -59,7 +63,7 @@ export async function unreadTotal(userId) {
 // Newest messages first from the database, returned oldest-first for display
 export async function listMessages(conversationId, { before, limit = 50 } = {}) {
   const { rows } = await query(
-    `SELECT id, sender_id, body, created_at FROM messages
+    `SELECT id, sender_id, sender_type, body, created_at FROM messages
       WHERE conversation_id = $1 ${before ? 'AND id < $3' : ''}
       ORDER BY id DESC LIMIT $2`,
     before ? [conversationId, limit + 1, before] : [conversationId, limit + 1],
@@ -86,12 +90,23 @@ export async function findOrCreate(client, { customerId, providerId, requestId }
   return id;
 }
 
-export async function insertMessage(client, conversationId, senderId, body) {
+// A message written by a person. Sent again with the same clientRef (a retry or a double
+// click), it is stored once: the existing message comes back with duplicate = true.
+export async function insertMessage(client, conversationId, senderId, body, clientRef = null) {
   const { rows } = await client.query(
-    `INSERT INTO messages (conversation_id, sender_id, body) VALUES ($1, $2, $3)
-     RETURNING id, sender_id, body, created_at`,
-    [conversationId, senderId, body],
+    `INSERT INTO messages (conversation_id, sender_id, body, client_ref) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (conversation_id, sender_id, client_ref) WHERE client_ref IS NOT NULL DO NOTHING
+     RETURNING id, sender_id, sender_type, body, created_at`,
+    [conversationId, senderId, body, clientRef],
   );
+  if (!rows.length) {
+    const existing = await client.query(
+      `SELECT id, sender_id, sender_type, body, created_at FROM messages
+        WHERE conversation_id = $1 AND sender_id = $2 AND client_ref = $3`,
+      [conversationId, senderId, clientRef],
+    );
+    return { message: existing.rows[0], duplicate: true };
+  }
   const message = rows[0];
   await client.query('UPDATE conversations SET last_message_at = $2 WHERE id = $1', [conversationId, message.created_at]);
   // The sender has obviously read everything up to their own message
@@ -99,7 +114,35 @@ export async function insertMessage(client, conversationId, senderId, body) {
     'UPDATE conversation_participants SET last_read_message_id = $3 WHERE conversation_id = $1 AND user_id = $2',
     [conversationId, senderId, message.id],
   );
-  return message;
+  return { message, duplicate: false };
+}
+
+// True when this is the first message of the conversation (nothing was written before it)
+export async function isFirstMessage(client, conversationId, messageId) {
+  const { rows } = await client.query('SELECT 1 FROM messages WHERE conversation_id = $1 AND id < $2 LIMIT 1', [conversationId, messageId]);
+  return rows.length === 0;
+}
+
+export async function autoReplySettings(client, providerId) {
+  const { rows } = await client.query(
+    'SELECT display_name, auto_reply_enabled, auto_reply_message FROM provider_profiles WHERE user_id = $1',
+    [providerId],
+  );
+  return rows[0] ?? null;
+}
+
+// The business's automatic reply: at most one per conversation (unique index), and it does not
+// mark anything as read for the business, which still has the customer's message to read.
+export async function insertAutoReply(client, conversationId, providerId, body) {
+  const { rows } = await client.query(
+    `INSERT INTO messages (conversation_id, sender_id, sender_type, body) VALUES ($1, $2, 'automated', $3)
+     ON CONFLICT (conversation_id) WHERE sender_type = 'automated' DO NOTHING
+     RETURNING id, sender_id, sender_type, body, created_at`,
+    [conversationId, providerId, body],
+  );
+  if (!rows.length) return null;
+  await client.query('UPDATE conversations SET last_message_at = $2 WHERE id = $1', [conversationId, rows[0].created_at]);
+  return rows[0];
 }
 
 // Only ever moves forward, and only to a message of this conversation

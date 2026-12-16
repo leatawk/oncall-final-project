@@ -2,10 +2,10 @@
 // prices, opening hours, and links to the service area and the public profile.
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Loader2, Check, Clock3, CircleAlert, ShieldCheck, Upload, Trash2, MapPin, ExternalLink, Star, Wrench } from 'lucide-react'
+import { Loader2, Check, Clock3, CircleAlert, ShieldCheck, Upload, Trash2, MapPin, ExternalLink, Star, Wrench, Bot } from 'lucide-react'
 import { useApi } from '../hooks/useApi.js'
 import { useCatalogue } from '../hooks/useCatalogue.js'
-import { fetchMyBusiness, saveBusinessDetails, saveBusinessServices, saveBusinessHours, uploadBusinessLogo, removeBusinessLogo } from '../api/business.api.js'
+import { fetchMyBusiness, saveBusinessDetails, saveBusinessServices, saveBusinessHours, uploadBusinessLogo, removeBusinessLogo, saveAutoReply } from '../api/business.api.js'
 import Field from '../components/ui/Field.jsx'
 import BusinessLogo from '../components/ui/BusinessLogo.jsx'
 import ErrorMessage, { fieldErrors } from '../components/ui/ErrorMessage.jsx'
@@ -345,6 +345,63 @@ function HoursSection({ b, onChange }) {
   )
 }
 
+// The message customers receive at once when they start a conversation with the business
+function AutoReplySection({ b, onChange }) {
+  const [enabled, setEnabled] = useState(b.autoReply.enabled)
+  const [message, setMessage] = useState(b.autoReply.message ?? '')
+  const [state, setState] = useState({ busy: false, error: null, saved: false })
+  const errs = fieldErrors(state.error)
+  const preview = (message.trim() || b.autoReply.defaultMessage).replaceAll('[Business Name]', b.displayName)
+
+  async function save(e) {
+    e.preventDefault()
+    setState({ busy: true, error: null, saved: false })
+    try {
+      onChange((await saveAutoReply({ enabled, message })).business)
+      setState({ busy: false, error: null, saved: true })
+    } catch (err) {
+      setState({ busy: false, error: err, saved: false })
+    }
+  }
+
+  return (
+    <section className="panel biz-section" aria-labelledby="auto-reply-title">
+      <h2 id="auto-reply-title" className="panel-title">Automatic reply</h2>
+      <p className="muted">When a customer starts a conversation with you, they receive this message at once, marked as an automatic reply. You still see their message and answer it yourself.</p>
+      <form className="form-stack" onSubmit={save} noValidate>
+        <label className="switch-row">
+          <input type="checkbox" role="switch" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+          <span><strong>Send an automatic reply to new conversations</strong></span>
+        </label>
+        <Field label="Your message" optional error={errs.message} hint={`Leave it empty to use the default. [Business Name] is replaced by your business name. ${message.length}/1000`}>
+          {({ id, describedBy, invalid }) => (
+            <textarea id={id} rows={3} maxLength={1000} value={message} disabled={!enabled}
+              onChange={(e) => setMessage(e.target.value)} placeholder={b.autoReply.defaultMessage} aria-describedby={describedBy} aria-invalid={invalid} />
+          )}
+        </Field>
+        {enabled && (
+          <div className="auto-reply-preview">
+            <p className="field-label">What customers will see</p>
+            <div className="bubble-row is-theirs is-auto">
+              <div className="bubble">
+                <p className="bubble-auto-label"><Bot size={15} aria-hidden="true" /> Automatic reply</p>
+                <p className="bubble-text">{preview}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        <ErrorMessage error={state.error && !Object.keys(errs).length ? state.error : null} />
+        <div className="form-actions">
+          <button type="submit" className="button button-primary" disabled={state.busy}>
+            {state.busy && <Loader2 size={18} className="spin" aria-hidden="true" />} Save automatic reply
+          </button>
+          <Saved show={state.saved} />
+        </div>
+      </form>
+    </section>
+  )
+}
+
 export default function MyBusinessPage() {
   const { data, error, loading, reload, setData } = useApi((signal) => fetchMyBusiness(signal), [])
   const { categories } = useCatalogue()
@@ -364,7 +421,7 @@ export default function MyBusinessPage() {
           <div className="biz-layout">
             <StatusBanner b={b} />
             <ul className="dash-stats" aria-label="Your business at a glance">
-              <li className="dash-stat tone-yellow">
+              <li className="dash-stat tone-lavender">
                 <Star size={22} aria-hidden="true" />
                 <strong>{b.rating.count ? b.rating.average.toFixed(1) : '–'}</strong>
                 <span>{b.rating.count ? <Link to={`/providers/${b.id}#reviews`}>{b.rating.count} review{b.rating.count === 1 ? '' : 's'}</Link> : 'No reviews yet'}</span>
@@ -396,6 +453,7 @@ export default function MyBusinessPage() {
             <DetailsSection key={`d-${b.id}`} b={b} categories={categories} onChange={onChange} />
             <ServicesSection b={b} categories={categories} onChange={onChange} />
             <HoursSection key={`h-${b.id}`} b={b} onChange={onChange} />
+            <AutoReplySection key={`a-${b.id}`} b={b} onChange={onChange} />
             <section className="panel biz-section" aria-labelledby="area-title">
               <h2 id="area-title" className="panel-title">Service area</h2>
               <p className="muted">

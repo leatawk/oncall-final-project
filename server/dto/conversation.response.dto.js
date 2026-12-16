@@ -31,13 +31,14 @@ export class ConversationDto {
     return {
       ...ConversationDto.base(r),
       lastMessage: r.last_id
-        ? { id: r.last_id, body: r.last_body, createdAt: r.last_at, mine: r.last_sender_id === viewerId }
+        ? { id: r.last_id, body: r.last_body, createdAt: r.last_at, mine: r.last_sender_id === viewerId, automated: r.last_sender_type === 'automated' }
         : null,
       unread: r.unread,
     };
   }
 
+  // automated: sent by OnCall on the business's behalf (its automatic reply), not written by a person
   static message(m) {
-    return { id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at };
+    return { id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at, automated: m.sender_type === 'automated' };
   }
 }

@@ -1,6 +1,6 @@
 // Requests sent to the logged-in professional, by stage.
 import { Link, useSearchParams } from 'react-router-dom'
-import { Inbox, ChevronRight, MapPin, CalendarClock } from 'lucide-react'
+import { Inbox, ChevronRight, MapPin, CalendarClock, Sparkles, Send, CalendarCheck, CircleCheckBig, Archive } from 'lucide-react'
 import { useApi } from '../hooks/useApi.js'
 import { useRealtimeEvent } from '../context/RealtimeContext.jsx'
 import { fetchInbox } from '../api/inbox.api.js'
@@ -17,6 +17,7 @@ export const BUCKETS = [
   ['done', 'Completed'],
   ['closed', 'Closed'],
 ]
+const BUCKET_ICON = { new: Sparkles, quoted: Send, booked: CalendarCheck, done: CircleCheckBig, closed: Archive }
 const EMPTY = {
   new: 'No new requests. Requests from customers in your service area appear here.',
   quoted: 'No quotations waiting for an answer.',
@@ -46,14 +47,18 @@ export default function ProviderRequestsPage() {
           <h1 className="page-title">Requests</h1>
           <p className="lede">Customers who need your services. Reply with a quotation, or message them first.</p>
         </header>
-        <nav className="tabs" aria-label="Request stages">
-          {BUCKETS.map(([b, label]) => (
-            <button key={b} type="button" className={`tab ${b === bucket ? 'is-active' : ''}`} aria-current={b === bucket ? 'page' : undefined}
-              onClick={() => setParams(b === 'new' ? {} : { tab: b })}>
-              {label}
-              {data?.counts?.[b] > 0 && <span className="tab-count">{data.counts[b]}</span>}
-            </button>
-          ))}
+        <nav className="tabs tabs-tiles" aria-label="Request stages">
+          {BUCKETS.map(([b, label]) => {
+            const Icon = BUCKET_ICON[b]
+            return (
+              <button key={b} type="button" className={`tab tile-${b} ${b === bucket ? 'is-active' : ''}`} aria-current={b === bucket ? 'page' : undefined}
+                onClick={() => setParams(b === 'new' ? {} : { tab: b })}>
+                <Icon size={20} aria-hidden="true" />
+                <span className="tab-count">{data?.counts?.[b] ?? 0}</span>
+                <span className="tab-label">{label}</span>
+              </button>
+            )
+          })}
         </nav>
         <ErrorMessage error={error} onRetry={reload} />
         {loading && !data && <Loading label="Loading requests" />}

@@ -108,3 +108,8 @@ export async function findLogo(providerId) {
   );
   return rows[0] ?? null;
 }
+
+export async function setAutoReply(providerId, enabled, message) {
+  await query('UPDATE provider_profiles SET auto_reply_enabled = $2, auto_reply_message = $3 WHERE user_id = $1',
+    [providerId, enabled, message]);
+}

@@ -5,5 +5,6 @@ export const fetchUnreadCount = (signal) => api.get('/conversations/unread-count
 export const startConversation = (data) => api.post('/conversations', data)
 export const fetchConversation = (id, before, signal) =>
   api.get(`/conversations/${encodeURIComponent(id)}${before ? `?before=${before}` : ''}`, { signal })
-export const sendMessage = (id, body) => api.post(`/conversations/${encodeURIComponent(id)}/messages`, { body })
+// clientRef: the same reference on a retry, so the server stores the message once
+export const sendMessage = (id, body, clientRef) => api.post(`/conversations/${encodeURIComponent(id)}/messages`, { body, clientRef })
 export const markConversationRead = (id, lastMessageId) => api.post(`/conversations/${encodeURIComponent(id)}/read`, { lastMessageId })

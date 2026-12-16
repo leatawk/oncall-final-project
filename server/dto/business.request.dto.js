@@ -112,3 +112,12 @@ function sniffImage(b) {
   if (b.length > 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
   return null;
 }
+
+// The automatic reply: on or off, and the business's own text (empty = the default text)
+export function autoReplyDto(input) {
+  const c = createChecker(input);
+  c.boolean('enabled');
+  if (c.value.enabled === undefined && !c.errors.enabled) c.errors.enabled = 'Choose whether automatic replies are on or off.';
+  c.string('message', { max: 1000, message: 'Keep the automatic reply under 1000 characters.' });
+  return c;
+}

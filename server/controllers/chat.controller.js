@@ -17,7 +17,8 @@ export async function get(req, res) {
 }
 
 export async function send(req, res) {
-  res.status(201).json({ message: await chat.send(req.user.id, req.valid.id, req.valid.body) });
+  const result = await chat.send(req.user.id, req.valid.id, req.valid.body, req.valid.clientRef);
+  res.status(result.duplicate ? 200 : 201).json(result);
 }
 
 export async function markRead(req, res) {

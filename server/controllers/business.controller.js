@@ -16,6 +16,10 @@ export async function replaceHours(req, res) {
   res.json({ business: await business.replaceHours(req.user.id, req.valid.hours) });
 }
 
+export async function setAutoReply(req, res) {
+  res.json({ business: await business.setAutoReply(req.user.id, req.valid) });
+}
+
 export async function setLogo(req, res) {
   res.json({ business: await business.setLogo(req.user.id, req.valid.logo) });
 }

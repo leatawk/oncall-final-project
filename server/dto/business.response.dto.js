@@ -1,6 +1,7 @@
 // Response DTOs: a business's own listing (My business).
 // Turn database rows into the JSON the API sends: camelCase names, and only what the
 // viewer may see. Services never return raw rows.
+import { DEFAULT_AUTO_REPLY, autoReplyText } from '../utils/autoReply.js';
 // A provider's own business listing, as the "My business" page edits it.
 const toNumber = (v) => (v === null || v === undefined ? null : Number(v));
 
@@ -37,6 +38,14 @@ export class BusinessDto {
       })),
       hours: r.hours ?? [],
       serviceAreaCount: r.area_count,
+      // The automatic reply to new conversations: on or off, the business's own text (or null),
+      // and the text customers actually receive
+      autoReply: {
+        enabled: r.auto_reply_enabled,
+        message: r.auto_reply_message ?? null,
+        defaultMessage: DEFAULT_AUTO_REPLY,
+        preview: autoReplyText(r.auto_reply_message, r.display_name),
+      },
       // What still stops the listing from being useful to customers
       missing: [
         !r.category_id && 'category',

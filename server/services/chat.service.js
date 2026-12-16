@@ -5,6 +5,7 @@ import * as chat from '../repositories/chat.repository.js';
 import * as realtime from './realtime.service.js';
 import { ConversationDto } from '../dto/conversation.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
+import { autoReplyText } from '../utils/autoReply.js';
 
 const NOT_FOUND = 'Conversation not found.';
 
@@ -45,15 +46,33 @@ export async function get(userId, conversationId, { before } = {}) {
   return { conversation: ConversationDto.fromRow(row, userId), messages: messages.map(ConversationDto.message), hasMore };
 }
 
-export async function send(userId, conversationId, body) {
+// Saves the message. When a customer writes the first message of a conversation, the business's
+// automatic reply (if it is on) is saved right after it, in the same transaction, once.
+// A retry with the same clientRef stores nothing new and returns the message already saved.
+export async function send(userId, conversationId, body, clientRef = null) {
   const row = await chat.findForUser(userId, conversationId);
   if (!row) throw new HttpError(404, NOT_FOUND);
-  const message = ConversationDto.message(
-    await withTransaction((client) => chat.insertMessage(client, conversationId, userId, body)),
-  );
-  const otherId = row.customer_id === userId ? row.provider_id : row.customer_id;
-  realtime.publish([otherId, userId], 'message', { conversationId, message });
-  return message;
+  const saved = await withTransaction(async (client) => {
+    const { message, duplicate } = await chat.insertMessage(client, conversationId, userId, body, clientRef);
+    if (duplicate) return { message, autoReply: null, duplicate };
+    let autoReply = null;
+    if (userId === row.customer_id && (await chat.isFirstMessage(client, conversationId, message.id))) {
+      const settings = await chat.autoReplySettings(client, row.provider_id);
+      if (settings?.auto_reply_enabled) {
+        autoReply = await chat.insertAutoReply(client, conversationId, row.provider_id,
+          autoReplyText(settings.auto_reply_message, settings.display_name));
+      }
+    }
+    return { message, autoReply, duplicate };
+  });
+  const message = ConversationDto.message(saved.message);
+  const autoReply = saved.autoReply ? ConversationDto.message(saved.autoReply) : null;
+  if (!saved.duplicate) {
+    const otherId = row.customer_id === userId ? row.provider_id : row.customer_id;
+    realtime.publish([otherId, userId], 'message', { conversationId, message });
+    if (autoReply) realtime.publish([otherId, userId], 'message', { conversationId, message: autoReply });
+  }
+  return { message, autoReply, duplicate: saved.duplicate };
 }
 
 export async function markRead(userId, conversationId, upToId) {

@@ -13,6 +13,8 @@ export function startConversationDto(input) {
 export function messageDto(input) {
   const c = createChecker(input);
   c.string('body', { required: true, min: 1, max: 4000, message: 'Write a message first.' });
+  // Sent with every message so a retry is stored once (see chat.repository insertMessage)
+  c.string('clientRef', { pattern: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, message: 'Invalid message reference.' });
   return c;
 }
 

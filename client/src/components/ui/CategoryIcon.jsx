@@ -10,7 +10,7 @@ const ICONS = {
   'car-services': Car,
 }
 
-// Each category keeps one tint wherever it appears: 0 blue, 1 teal, 2 coral, 3 yellow
+// Each category keeps one tint wherever it appears: 0 blue, 1 teal, 2 lavender, 3 light blue
 // eslint-disable-next-line react-refresh/only-export-components
 export const CATEGORY_TONES = {
   'home-services': 0,

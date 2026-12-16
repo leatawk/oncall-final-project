@@ -42,6 +42,12 @@ export async function replaceHours(providerId, hours) {
   return getOwn(providerId);
 }
 
+// Automatic reply to new conversations: on or off, with the business's own text or the default
+export async function setAutoReply(providerId, { enabled, message }) {
+  await business.setAutoReply(providerId, enabled, message?.trim() ? message.trim() : null);
+  return getOwn(providerId);
+}
+
 export async function setLogo(providerId, logo) {
   await business.setLogo(providerId, logo);
   return getOwn(providerId);

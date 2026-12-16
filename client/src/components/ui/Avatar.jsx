@@ -1,6 +1,6 @@
 import { initials } from '../../utils/format.js'
 
-// Initials in one of four tints (blue, teal, coral, yellow), always the same for the same name.
+// Initials in one of four tints (blue, teal, lavender, light blue), always the same for the same name.
 // eslint-disable-next-line react-refresh/only-export-components
 export function toneOf(name = '') {
   let sum = 0

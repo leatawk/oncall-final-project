@@ -2,7 +2,7 @@
 // and the review once the job is completed.
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Check, MapPin, CalendarClock, Wallet, ArrowLeft, ExternalLink, MessageCircle, Loader2, Star } from 'lucide-react'
+import { Check, MapPin, CalendarClock, Wallet, ArrowLeft, ExternalLink, MessageCircle, Loader2 } from 'lucide-react'
 import { googleMapsLink } from '../components/map/mapSetup.js'
 import { useApi } from '../hooks/useApi.js'
 import { useRealtimeEvent } from '../context/RealtimeContext.jsx'
@@ -13,6 +13,7 @@ import Loading from '../components/ui/Loading.jsx'
 import SampleBadge from '../components/ui/SampleBadge.jsx'
 import BusinessLogo from '../components/ui/BusinessLogo.jsx'
 import RatingStars from '../components/ui/RatingStars.jsx'
+import Stars from '../components/ui/Stars.jsx'
 import StarInput from '../components/ui/StarInput.jsx'
 import Field from '../components/ui/Field.jsx'
 import { formatDate, formatDistance, formatMoney } from '../utils/format.js'
@@ -151,12 +152,11 @@ export default function RequestDetailPage() {
                 )}
                 {b.review && (
                   <div className="review-box">
-                    <h3>Your review</h3>
-                    <span className="review-stars" aria-label={`${b.review.rating} out of 5`}>
-                      {Array.from({ length: 5 }, (_, i) => <Star key={i} size={18} fill={i < b.review.rating ? 'currentColor' : 'none'} aria-hidden="true" />)}
-                    </span>
+                    <h3>Your review of {b.displayName}</h3>
+                    <span className="review-stars" aria-label={`${b.review.rating} out of 5`}><Stars value={b.review.rating} size={20} /></span>
                     <p>{b.review.comment}</p>
                     {b.review.hidden && <p className="field-hint">An administrator has hidden this review from the public listing.</p>}
+                    <Link to={`/providers/${b.providerId}#reviews`} className="text-link">Edit or delete it on the business profile</Link>
                   </div>
                 )}
               </section>

@@ -236,7 +236,7 @@ export default function ProviderProfilePage() {
                 </ul>
               </div>
               <div className="profile-actions">
-                {isCustomer && listed && <Link to={requestHref} className="button button-accent">Request service</Link>}
+                {isCustomer && listed && <Link to={requestHref} className="button button-primary">Request service</Link>}
                 {canMessage && (
                   <button type="button" className="button button-secondary" onClick={openChat} disabled={chat.busy}>
                     {chat.busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />} Message {p.displayName}
@@ -290,7 +290,7 @@ export default function ProviderProfilePage() {
                     Reviews {summary.count > 0 && <span className="muted">({summary.count})</span>}
                   </h2>
                   {isCustomer && listed && !mine && !writing && (
-                    <button type="button" className="button button-accent" onClick={startReview}>
+                    <button type="button" className="button button-primary" onClick={startReview}>
                       <Star size={18} aria-hidden="true" /> Write a review
                     </button>
                   )}
@@ -369,7 +369,7 @@ export default function ProviderProfilePage() {
                 <strong>{p.displayName}</strong>
                 <span className="muted">{mainService ? formatServicePrice(mainService) : 'Quotation on request'}</span>
               </div>
-              <Link to={requestHref} className="button button-accent">Request service</Link>
+              <Link to={requestHref} className="button button-primary">Request service</Link>
             </div>
             )}
           </div>

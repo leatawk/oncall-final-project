@@ -51,7 +51,7 @@ export default function ReviewForm({ provider, existing, onSaved, onCancel }) {
       </Field>
       <ErrorMessage error={state.error && !Object.keys(errs).length ? state.error : null} />
       <div className="button-row">
-        <button type="submit" className="button button-accent" disabled={state.busy}>
+        <button type="submit" className="button button-primary" disabled={state.busy}>
           {state.busy && <Loader2 size={18} className="spin" aria-hidden="true" />} {existing ? 'Save changes' : 'Post review'}
         </button>
         <button type="button" className="button button-ghost" onClick={onCancel} disabled={state.busy}>Cancel</button>

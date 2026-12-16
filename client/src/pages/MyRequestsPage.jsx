@@ -39,7 +39,7 @@ export default function MyRequestsPage() {
         )}
         {data && data.requests.length > 0 && (
           <ul className="dash-stats" aria-label="Your requests at a glance">
-            {[['waiting', 'Waiting for quotations', 'tone-blue'], ['booked', 'Booked', 'tone-teal'], ['done', 'Completed', 'tone-yellow']].map(([key, label, tone]) => {
+            {[['waiting', 'Waiting for quotations', 'tone-blue'], ['booked', 'Booked', 'tone-teal'], ['done', 'Completed', 'tone-green']].map(([key, label, tone]) => {
               const Icon = STAGE_ICON[key]
               return (
                 <li key={key} className={`dash-stat ${tone}`}>

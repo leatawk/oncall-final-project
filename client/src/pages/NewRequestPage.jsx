@@ -463,7 +463,7 @@ export default function NewRequestPage() {
               Continue <ArrowRight size={18} aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" className="button button-accent button-large" onClick={handleSubmit} disabled={submitting}>
+            <button type="button" className="button button-primary button-large" onClick={handleSubmit} disabled={submitting}>
               {submitting ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
               Send request
             </button>
