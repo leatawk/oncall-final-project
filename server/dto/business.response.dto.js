@@ -1,9 +1,12 @@
+// Response DTOs: a business's own listing (My business).
+// Turn database rows into the JSON the API sends: camelCase names, and only what the
+// viewer may see. Services never return raw rows.
 // A provider's own business listing, as the "My business" page edits it.
 const toNumber = (v) => (v === null || v === undefined ? null : Number(v));
 
 export const logoUrl = (id, updatedAt) => (updatedAt ? `/api/providers/${id}/logo?v=${new Date(updatedAt).getTime()}` : null);
 
-export class Business {
+export class BusinessDto {
   static fromOwnRow(r) {
     return {
       id: r.user_id,

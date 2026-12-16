@@ -52,8 +52,10 @@ const DETAIL = `
                    'start', b.scheduled_start, 'end', b.scheduled_end, 'price', b.agreed_price, 'currency', b.currency,
                    'completed_at', b.completed_at, 'cancelled_at', b.cancelled_at, 'cancellation_reason', b.cancellation_reason,
                    'review', (SELECT jsonb_build_object('id', r.id, 'rating', r.rating, 'comment', r.comment,
-                                                        'created_at', r.created_at, 'hidden', r.is_hidden)
-                                FROM reviews r WHERE r.booking_id = b.id))
+                                                        'created_at', r.created_at, 'updated_at', r.updated_at,
+                                                        'hidden', r.is_hidden)
+                                FROM reviews r
+                               WHERE r.reviewer_id = b.customer_id AND r.provider_id = b.provider_id AND NOT r.is_sample))
             FROM bookings b JOIN provider_profiles pp ON pp.user_id = b.provider_id
            WHERE b.request_id = sr.id) AS booking
     FROM service_requests sr

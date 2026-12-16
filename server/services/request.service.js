@@ -5,7 +5,7 @@ import * as providers from '../repositories/provider.repository.js';
 import * as addresses from '../repositories/address.repository.js';
 import * as catalogue from '../repositories/catalogue.repository.js';
 import * as notifications from '../repositories/notification.repository.js';
-import { ServiceRequest } from '../models/ServiceRequest.js';
+import { ServiceRequestDto } from '../dto/serviceRequest.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
 export async function create(customerId, data) {
@@ -70,9 +70,9 @@ export async function get(customerId, requestId) {
   const row = await requests.findForCustomer(requestId, customerId);
   // 404 (not 403) so nobody can probe which request ids exist
   if (!row) throw new HttpError(404, 'Request not found.');
-  return ServiceRequest.fromRow(row);
+  return ServiceRequestDto.fromRow(row);
 }
 
 export async function listMine(customerId) {
-  return (await requests.listForCustomer(customerId)).map(ServiceRequest.fromRow);
+  return (await requests.listForCustomer(customerId)).map(ServiceRequestDto.fromRow);
 }

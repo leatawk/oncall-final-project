@@ -1,6 +1,9 @@
+// Response DTOs: business cards and public profiles.
+// Turn database rows into the JSON the API sends: camelCase names, and only what the
+// viewer may see. Services never return raw rows.
 // Provider rows as the website shows them. Distances are straight-line
 // ("as the crow flies"), never driving distances.
-import { logoUrl } from './Business.js';
+import { logoUrl } from './business.response.dto.js';
 
 const toNumber = (v) => (v === null || v === undefined ? null : Number(v));
 const snippet = (text, max = 160) => (!text ? null : text.length <= max ? text : `${text.slice(0, text.lastIndexOf(' ', max - 1) > 80 ? text.lastIndexOf(' ', max - 1) : max - 1)}…`);
@@ -18,7 +21,7 @@ function mapService(s) {
   };
 }
 
-export class Provider {
+export class ProviderDto {
   static fromSearchRow(row) {
     return {
       id: row.id,
@@ -43,7 +46,7 @@ export class Provider {
 
   static fromProfileRow(row) {
     return {
-      ...Provider.fromSearchRow(row),
+      ...ProviderDto.fromSearchRow(row),
       bio: row.bio,
       memberSince: row.created_at,
       status: row.verification_status,

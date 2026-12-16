@@ -1,7 +1,10 @@
+// Request DTOs: quotations, accepting one, finishing or cancelling a booking, booking reviews.
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 // Quotations (provider), accepting one (customer), finishing or cancelling a booking, reviews.
 import { createChecker } from '../utils/validate.js';
 
-export function quotationValidator(input) {
+export function quotationDto(input) {
   const c = createChecker(input);
   c.number('price', { required: true, min: 0, max: 100000 });
   c.date('start', { required: true });
@@ -14,20 +17,20 @@ export function quotationValidator(input) {
   return c;
 }
 
-export function acceptParamsValidator(input) {
+export function acceptParamsDto(input) {
   const c = createChecker(input);
   c.number('id', { required: true, min: 1, integer: true });
   c.number('quotationId', { required: true, min: 1, integer: true });
   return c;
 }
 
-export function cancelValidator(input) {
+export function cancelDto(input) {
   const c = createChecker(input);
   c.string('reason', { required: true, min: 3, max: 500, message: 'Tell the other side briefly why (at least 3 characters).' });
   return c;
 }
 
-export function reviewValidator(input) {
+export function reviewDto(input) {
   const c = createChecker(input);
   c.number('rating', { required: true, min: 1, max: 5, integer: true });
   if (c.errors.rating) c.errors.rating = 'Choose from 1 to 5 stars.';

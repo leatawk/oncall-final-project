@@ -1,12 +1,12 @@
 import { withTransaction } from '../config/database.js';
 import * as addresses from '../repositories/address.repository.js';
-import { Address } from '../models/Address.js';
+import { AddressDto } from '../dto/address.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
 const MAX_ADDRESSES = 20;
 
 export async function list(userId) {
-  return (await addresses.listByUser(userId)).map(Address.fromRow);
+  return (await addresses.listByUser(userId)).map(AddressDto.fromRow);
 }
 
 export async function create(userId, data) {
@@ -17,7 +17,7 @@ export async function create(userId, data) {
     if (isDefault) await addresses.clearDefault(client, userId);
     return addresses.insert(client, userId, { ...data, isDefault });
   });
-  return Address.fromRow(row);
+  return AddressDto.fromRow(row);
 }
 
 export async function update(userId, addressId, data) {
@@ -27,7 +27,7 @@ export async function update(userId, addressId, data) {
     const updated = await addresses.update(client, userId, addressId, data);
     return data.isDefault === true ? addresses.setDefault(client, userId, addressId) : updated;
   });
-  return Address.fromRow(row);
+  return AddressDto.fromRow(row);
 }
 
 export async function makeDefault(userId, addressId) {
@@ -36,7 +36,7 @@ export async function makeDefault(userId, addressId) {
     await addresses.clearDefault(client, userId);
     return addresses.setDefault(client, userId, addressId);
   });
-  return Address.fromRow(row);
+  return AddressDto.fromRow(row);
 }
 
 export async function remove(userId, addressId) {

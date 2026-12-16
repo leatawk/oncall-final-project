@@ -1,18 +1,24 @@
-import { useState } from 'react'
+// A business's public profile: a header with logo, rating and the main actions (request,
+// message, call, write a review), then about, services, reviews; contact details, opening
+// hours and service area on the side.
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, MapPin, BadgeCheck, Building2, Briefcase, Clock, Star, Phone, Mail, Globe, MessageCircle, Loader2, Clock3, Tag } from 'lucide-react'
+import { ArrowLeft, MapPin, BadgeCheck, Building2, Briefcase, Clock, Star, Phone, Mail, Globe, MessageCircle, Loader2, Clock3, Tag, PenLine, Trash2 } from 'lucide-react'
 import { useApi } from '../hooks/useApi.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useSearchLocation } from '../context/LocationContext.jsx'
 import { fetchProvider, fetchProviderReviews } from '../api/providers.api.js'
+import { fetchMyReview, deleteReview } from '../api/reviews.api.js'
 import { startConversation } from '../api/chat.api.js'
 import BusinessLogo from '../components/ui/BusinessLogo.jsx'
 import ReviewSummary from '../components/ui/ReviewSummary.jsx'
-import RatingStars from '../components/ui/RatingStars.jsx'
+import Stars from '../components/ui/Stars.jsx'
 import SampleBadge from '../components/ui/SampleBadge.jsx'
 import ErrorMessage from '../components/ui/ErrorMessage.jsx'
 import Loading from '../components/ui/Loading.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
+import ReviewItem from '../components/reviews/ReviewItem.jsx'
+import ReviewForm from '../components/reviews/ReviewForm.jsx'
 import ServiceAreaMap from '../components/map/ServiceAreaMap.jsx'
 import { formatAvailability, formatDate, formatDistance, formatServicePrice, groupAvailability, yearsLabel } from '../utils/format.js'
 
@@ -23,31 +29,14 @@ const STATUS_NOTE = {
 }
 const waLink = (n) => `https://wa.me/${n.replace(/[^\d]/g, '').replace(/^0+/, '')}`
 
-function Review({ r }) {
-  return (
-    <li className="review">
-      <div className="review-head">
-        <span className="review-stars" aria-label={`${r.rating} out of 5`}>
-          {Array.from({ length: 5 }, (_, i) => (
-            <Star key={i} size={16} fill={i < r.rating ? 'currentColor' : 'none'} aria-hidden="true" />
-          ))}
-        </span>
-        <span className="muted">
-          {r.reviewerIsSample ? 'Sample customer' : r.reviewerName}, {r.serviceName}, {formatDate(r.createdAt)}
-        </span>
-      </div>
-      {r.comment && <p>{r.comment}</p>}
-      {r.providerReply && <p className="review-reply">Reply: {r.providerReply}</p>}
-    </li>
-  )
-}
-
-// First page comes with the profile; "Show more reviews" loads the next pages.
-function Reviews({ p }) {
+// Everyone's reviews except the viewer's own (shown separately, with Edit and Delete).
+// The first page comes with the profile; "Show more reviews" loads the next pages.
+function ReviewList({ p }) {
   const [extra, setExtra] = useState([])
   const [page, setPage] = useState(1)
   const [state, setState] = useState({ busy: false, error: null })
   const all = [...p.reviews, ...extra]
+  const others = all.filter((r) => !r.mine)
   const hasMore = all.length < p.reviewSummary.count
 
   async function more() {
@@ -62,24 +51,61 @@ function Reviews({ p }) {
     }
   }
 
-  if (all.length === 0) {
-    return (
-      <EmptyState icon={Star} title="No reviews yet">
-        Reviews appear after customers complete a booking with this business.
-      </EmptyState>
-    )
-  }
+  if (others.length === 0) return null
   return (
     <>
-      <ReviewSummary summary={p.reviewSummary} />
-      <ul className="review-list">{all.map((r) => <Review key={r.id} r={r} />)}</ul>
+      <ul className="review-list">{others.map((r) => <ReviewItem key={r.id} r={r} />)}</ul>
       <ErrorMessage error={state.error} />
       {hasMore && (
-        <button type="button" className="button button-secondary" onClick={more} disabled={state.busy}>
+        <button type="button" className="button button-secondary reviews-more" onClick={more} disabled={state.busy}>
           {state.busy && <Loader2 size={18} className="spin" aria-hidden="true" />} Show more reviews
         </button>
       )}
     </>
+  )
+}
+
+// The logged-in customer's own review, with Edit and Delete
+function MyReview({ review, onEdit, onDeleted }) {
+  const [confirming, setConfirming] = useState(false)
+  const [state, setState] = useState({ busy: false, error: null })
+  async function remove() {
+    setState({ busy: true, error: null })
+    try {
+      onDeleted(await deleteReview(review.id))
+    } catch (err) {
+      setState({ busy: false, error: err })
+    }
+  }
+  return (
+    <div className="my-review">
+      <p className="my-review-label">Your review</p>
+      <ul className="review-list">
+        <ReviewItem
+          r={review}
+          actions={
+            <div className="review-actions">
+              {review.hidden && <p className="field-hint">An administrator has hidden this review, so other customers do not see it.</p>}
+              {!confirming ? (
+                <>
+                  <button type="button" className="button button-secondary button-small" onClick={onEdit}><PenLine size={16} aria-hidden="true" /> Edit</button>
+                  <button type="button" className="button button-ghost button-small" onClick={() => setConfirming(true)}><Trash2 size={16} aria-hidden="true" /> Delete</button>
+                </>
+              ) : (
+                <>
+                  <span>Delete your review?</span>
+                  <button type="button" className="button button-danger button-small" onClick={remove} disabled={state.busy}>
+                    {state.busy && <Loader2 size={16} className="spin" aria-hidden="true" />} Delete review
+                  </button>
+                  <button type="button" className="button button-ghost button-small" onClick={() => setConfirming(false)} disabled={state.busy}>Keep it</button>
+                </>
+              )}
+              <ErrorMessage error={state.error} />
+            </div>
+          }
+        />
+      </ul>
+    </div>
   )
 }
 
@@ -92,12 +118,28 @@ function contactName(p) {
 export default function ProviderProfilePage() {
   const { id } = useParams()
   const { location } = useSearchLocation()
-  const { data, error, loading } = useApi((signal) => fetchProvider(id, location, signal), [id, location?.lat, location?.lng])
+  const { data, error, loading, reload } = useApi((signal) => fetchProvider(id, location, signal), [id, location?.lat, location?.lng])
   const p = data?.provider
   const navigate = useNavigate()
   const { user } = useAuth()
+  const isCustomer = user?.role === 'customer'
+  const listed = p?.status === 'verified'
   const [chat, setChat] = useState({ busy: false, error: null })
-  const canMessage = p && user?.role === 'customer' && p.status === 'verified'
+  const [mine, setMine] = useState(null)
+  const [writing, setWriting] = useState(false)
+  const reviewsRef = useRef(null)
+  const canMessage = p && isCustomer && listed
+
+  // The customer's own review of this business (to show it with Edit and Delete)
+  useEffect(() => {
+    setMine(null)
+    setWriting(false)
+    if (!isCustomer) return undefined
+    const ctrl = new AbortController()
+    fetchMyReview(id, ctrl.signal).then((d) => setMine(d.review)).catch(() => {})
+    return () => ctrl.abort()
+  }, [id, isCustomer])
+
   async function openChat() {
     setChat({ busy: true, error: null })
     try {
@@ -107,6 +149,16 @@ export default function ProviderProfilePage() {
       setChat({ busy: false, error: err })
     }
   }
+  function startReview() {
+    setWriting(true)
+    requestAnimationFrame(() => reviewsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
+  // After a review is posted, changed or deleted: show it, and reload the totals and the list
+  function reviewChanged(res) {
+    setMine(res.review)
+    setWriting(false)
+    reload()
+  }
   // Back to the previous page when there is one in this site; a shared link opens with nowhere to go back to.
   const goBack = (e) => {
     e.preventDefault()
@@ -115,15 +167,16 @@ export default function ProviderProfilePage() {
   }
   const mainService = p?.services?.[0]
   const requestHref = p ? `/request/new?provider=${p.id}${mainService ? `&service=${mainService.slug}` : ''}` : '#'
+  const summary = p?.reviewSummary
 
   return (
-    <main className="page">
+    <main className="page page-profile">
       <div className="container">
         <a href="/search" className="back-link" onClick={goBack}>
           <ArrowLeft size={16} aria-hidden="true" /> Back
         </a>
         <ErrorMessage error={error} />
-        {loading && <Loading label="Loading profile" />}
+        {loading && !p && <Loading label="Loading profile" />}
 
         {p && (
           <>
@@ -133,45 +186,77 @@ export default function ProviderProfilePage() {
               {user?.id === p.id && <> <Link to="/provider/business">Edit my business</Link></>}
             </p>
           )}
+
+          <section className="profile-hero" aria-labelledby="profile-name">
+            <div className="profile-banner" aria-hidden="true"><span /><span /><span /></div>
+            <div className="profile-header">
+              <BusinessLogo name={p.displayName} url={p.logoUrl} size="xl" />
+              <div className="profile-hero-main">
+                <h1 id="profile-name" className="page-title">
+                  {p.displayName}
+                  {p.isSample ? <SampleBadge /> : listed && <span className="badge badge-verified"><BadgeCheck size={14} aria-hidden="true" /> Verified</span>}
+                </h1>
+                <p className="profile-sub">
+                  {p.category && (
+                    <Link to={`/services/${p.category.slug}`} className="profile-category"><Tag size={15} aria-hidden="true" /> {p.category.name}</Link>
+                  )}
+                  {p.providerType === 'business' ? (
+                    <span className="inline-icon"><Building2 size={16} aria-hidden="true" /> Business{contactName(p) && `, contact person ${contactName(p)}`}</span>
+                  ) : (
+                    <span className="inline-icon"><BadgeCheck size={16} aria-hidden="true" /> Independent professional</span>
+                  )}
+                </p>
+                <a href="#reviews" className="profile-rating">
+                  {summary.count > 0 ? (
+                    <>
+                      <Stars value={summary.average} size={22} />
+                      <strong>{summary.average.toFixed(1)}</strong>
+                      <span>{summary.count} review{summary.count === 1 ? '' : 's'}</span>
+                    </>
+                  ) : (
+                    <><Stars value={0} size={22} /> <span>No reviews yet</span></>
+                  )}
+                </a>
+                <ul className="profile-facts">
+                  <li className="inline-icon">
+                    <MapPin size={16} aria-hidden="true" />
+                    <span>
+                      {p.city}
+                      {p.distanceMeters !== null && (
+                        <span className="muted" title="Straight-line distance, not driving distance">, {formatDistance(p.distanceMeters)}</span>
+                      )}
+                    </span>
+                  </li>
+                  <li className={`inline-icon profile-availability ${p.availableToday ? 'is-today' : ''}`}>
+                    <Clock size={16} aria-hidden="true" /> {formatAvailability(p.availability, p.availableToday)}
+                  </li>
+                  {p.yearsExperience !== null && (
+                    <li className="inline-icon"><Briefcase size={16} aria-hidden="true" /> {yearsLabel(p.yearsExperience)}</li>
+                  )}
+                </ul>
+              </div>
+              <div className="profile-actions">
+                {isCustomer && listed && <Link to={requestHref} className="button button-accent">Request service</Link>}
+                {canMessage && (
+                  <button type="button" className="button button-secondary" onClick={openChat} disabled={chat.busy}>
+                    {chat.busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />} Message {p.displayName}
+                  </button>
+                )}
+                {p.contact.phone && (
+                  <a href={`tel:${p.contact.phone.replace(/\s/g, '')}`} className="button button-ghost"><Phone size={18} aria-hidden="true" /> Call</a>
+                )}
+                {isCustomer && listed && (
+                  <button type="button" className="button button-ghost" onClick={startReview}>
+                    <Star size={18} aria-hidden="true" /> {mine ? 'Edit your review' : 'Write a review'}
+                  </button>
+                )}
+                <ErrorMessage error={chat.error} />
+              </div>
+            </div>
+          </section>
+
           <div className="profile-layout">
             <div className="profile-main">
-              <header className="profile-header">
-                <BusinessLogo name={p.displayName} url={p.logoUrl} size="xl" />
-                <div>
-                  <h1 className="page-title">
-                    {p.displayName} {p.isSample && <SampleBadge />}
-                  </h1>
-                  <p className="profile-sub">
-                    {p.category && (
-                      <span className="inline-icon"><Tag size={15} aria-hidden="true" /> <Link to={`/services/${p.category.slug}`}>{p.category.name}</Link></span>
-                    )}
-                    {p.providerType === 'business' ? (
-                      <span className="inline-icon"><Building2 size={15} aria-hidden="true" /> Business{contactName(p) && `, contact person ${contactName(p)}`}</span>
-                    ) : (
-                      <span className="inline-icon"><BadgeCheck size={15} aria-hidden="true" /> Verified professional</span>
-                    )}
-                  </p>
-                  <ul className="profile-facts">
-                    <li><RatingStars average={p.rating.average} count={p.rating.count} /></li>
-                    <li className="inline-icon">
-                      <MapPin size={15} aria-hidden="true" />
-                      <span>
-                        {p.city}
-                        {p.distanceMeters !== null && (
-                          <span className="muted" title="Straight-line distance, not driving distance">, {formatDistance(p.distanceMeters)}</span>
-                        )}
-                      </span>
-                    </li>
-                    <li className={`inline-icon profile-availability ${p.availableToday ? 'is-today' : ''}`}>
-                      <Clock size={15} aria-hidden="true" /> {formatAvailability(p.availability, p.availableToday)}
-                    </li>
-                    {p.yearsExperience !== null && (
-                      <li className="inline-icon"><Briefcase size={15} aria-hidden="true" /> {yearsLabel(p.yearsExperience)}</li>
-                    )}
-                  </ul>
-                </div>
-              </header>
-
               {p.bio && (
                 <section className="profile-section" aria-labelledby="about-title">
                   <h2 id="about-title" className="subsection-title">About</h2>
@@ -186,9 +271,9 @@ export default function ProviderProfilePage() {
                     <li key={s.slug}>
                       <div>
                         <h3>{s.name}</h3>
-                        <p className="muted">{formatServicePrice(s)}</p>
+                        <p className="service-price">{formatServicePrice(s)}</p>
                       </div>
-                      {user?.role === 'customer' && p.status === 'verified' && (
+                      {isCustomer && listed && (
                         <Link to={`/request/new?provider=${p.id}&service=${s.slug}`} className="button button-primary button-small">
                           Request service
                         </Link>
@@ -199,11 +284,28 @@ export default function ProviderProfilePage() {
                 <p className="footnote">Final prices are confirmed in a quotation before you book. Payment is in cash.</p>
               </section>
 
-              <section className="profile-section" aria-labelledby="reviews-title">
-                <h2 id="reviews-title" className="subsection-title">
-                  Reviews {p.reviewSummary.count > 0 && <span className="muted">({p.reviewSummary.count})</span>}
-                </h2>
-                <Reviews p={p} />
+              <section className="profile-section profile-reviews" id="reviews" ref={reviewsRef} aria-labelledby="reviews-title">
+                <div className="section-row">
+                  <h2 id="reviews-title" className="subsection-title">
+                    Reviews {summary.count > 0 && <span className="muted">({summary.count})</span>}
+                  </h2>
+                  {isCustomer && listed && !mine && !writing && (
+                    <button type="button" className="button button-accent" onClick={startReview}>
+                      <Star size={18} aria-hidden="true" /> Write a review
+                    </button>
+                  )}
+                </div>
+                <ReviewSummary summary={summary} />
+                {writing && (
+                  <ReviewForm provider={p} existing={mine} onSaved={reviewChanged} onCancel={() => setWriting(false)} />
+                )}
+                {mine && !writing && <MyReview review={mine} onEdit={() => setWriting(true)} onDeleted={reviewChanged} />}
+                {summary.count === 0 && !mine && !writing && (
+                  <EmptyState icon={Star} title="No reviews yet">
+                    {isCustomer && listed ? 'Be the first to tell others how it went.' : 'Reviews from customers appear here.'}
+                  </EmptyState>
+                )}
+                <ReviewList key={`${summary.count}-${summary.average}`} p={p} />
               </section>
             </div>
 
@@ -218,11 +320,8 @@ export default function ProviderProfilePage() {
                   {p.contact.website && <li><Globe size={18} aria-hidden="true" /> <a href={p.contact.website} target="_blank" rel="noreferrer">{p.contact.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>}
                 </ul>
                 )}
-                {!Object.values(p.contact).some(Boolean) && <p className="muted">No contact details listed. Send a request or a message instead.</p>}
-                {canMessage && (
-                  <button type="button" className="button button-secondary button-block" onClick={openChat} disabled={chat.busy}>
-                    {chat.busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />} Message {p.displayName}
-                  </button>
+                {!Object.values(p.contact).some(Boolean) && (
+                  <p className="muted">No contact details listed.{canMessage ? ' Use Message at the top, or send a request.' : ''}</p>
                 )}
                 {p.sampleLogin && (
                   <p className="sample-login">
@@ -231,12 +330,11 @@ export default function ProviderProfilePage() {
                     This works only on your development server.
                   </p>
                 )}
-                <ErrorMessage error={chat.error} />
               </div>
 
               <div className="panel">
                 <h2 className="panel-title">Opening hours</h2>
-                <p className="inline-icon muted"><Clock size={15} aria-hidden="true" /> {formatAvailability(p.availability, p.availableToday)}</p>
+                <p className="inline-icon muted"><Clock size={16} aria-hidden="true" /> {formatAvailability(p.availability, p.availableToday)}</p>
                 <table className="hours-table">
                   <tbody>
                     {groupAvailability(p.availability).map((d) => (
@@ -261,23 +359,17 @@ export default function ProviderProfilePage() {
                   </ul>
                 </div>
               )}
-
-              {user?.role === 'customer' && p.status === 'verified' && (
-                <Link to={requestHref} className="button button-primary button-block profile-aside-cta">
-                  Request service
-                </Link>
-              )}
               <p className="field-hint">Member since {formatDate(p.memberSince, { month: 'long', year: 'numeric' })}</p>
             </aside>
 
             {/* Phones: the main action stays in reach instead of sitting below the reviews and map */}
-            {user?.role === 'customer' && p.status === 'verified' && (
+            {isCustomer && listed && (
             <div className="profile-sticky-cta">
               <div>
                 <strong>{p.displayName}</strong>
                 <span className="muted">{mainService ? formatServicePrice(mainService) : 'Quotation on request'}</span>
               </div>
-              <Link to={requestHref} className="button button-primary">Request service</Link>
+              <Link to={requestHref} className="button button-accent">Request service</Link>
             </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 // Average, number of reviews and how many gave each number of stars.
-import { Star } from 'lucide-react'
+import Stars from './Stars.jsx'
 
 export default function ReviewSummary({ summary }) {
   if (!summary?.count) return null
@@ -7,11 +7,7 @@ export default function ReviewSummary({ summary }) {
     <div className="review-summary">
       <div className="review-summary-score">
         <strong>{summary.average.toFixed(1)}</strong>
-        <span className="review-stars" aria-hidden="true">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Star key={i} size={18} fill={i < Math.round(summary.average) ? 'currentColor' : 'none'} />
-          ))}
-        </span>
+        <span className="review-stars"><Stars value={summary.average} size={20} /></span>
         <span className="muted">{summary.count} review{summary.count === 1 ? '' : 's'}</span>
       </div>
       <ul className="review-bars" aria-label="Ratings by number of stars">

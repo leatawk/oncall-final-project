@@ -1,29 +1,22 @@
-// Wraps pages that need a logged-in user (optionally of a given role).
-// Used around a single page, or with no children around a whole group of routes.
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext.jsx'
-import Loading from '../ui/Loading.jsx'
+// Log in and sign up: the form on a card, next to a navy panel that says what OnCall is.
+import { ShieldCheck, Star, MessageCircle } from 'lucide-react'
 
-export default function RequireAuth({ role, children }) {
-  const { user, ready } = useAuth()
-  const location = useLocation()
-
-  if (!ready) return <Loading label="Checking your session" />
-  if (!user) {
-    // Opening the site: plain login page. Following a link to a page: come back to it after logging in.
-    const target = location.pathname + location.search
-    return <Navigate to={target === '/' ? '/login' : `/login?next=${encodeURIComponent(target)}`} replace />
-  }
-  const roles = Array.isArray(role) ? role : role ? [role] : null
-  if (roles && !roles.includes(user.role)) {
-    const who = { customer: 'customers', provider: 'professionals', admin: 'administrators' }
-    const account = { customer: 'customer', provider: 'professional', admin: 'administrator' }
-    return (
-      <main className="page container container-narrow">
-        <h1 className="page-title">This page is for {roles.map((r) => who[r]).join(' and ')}</h1>
-        <p className="lede">You are logged in with {user.role === 'admin' ? 'an' : 'a'} {account[user.role] ?? user.role} account.</p>
-      </main>
-    )
-  }
-  return children ?? <Outlet />
+export default function AuthShell({ children }) {
+  return (
+    <main className="page auth-page">
+      <div className="auth-layout">
+        <aside className="auth-aside">
+          <span className="auth-shape auth-shape-a" aria-hidden="true" />
+          <span className="auth-shape auth-shape-b" aria-hidden="true" />
+          <p className="auth-aside-title">Help for your home, car, pets and more, from approved businesses near you.</p>
+          <ul className="auth-points">
+            <li><ShieldCheck size={22} aria-hidden="true" /> Every business is checked before it is listed</li>
+            <li><Star size={22} aria-hidden="true" /> Ratings and reviews from real customers</li>
+            <li><MessageCircle size={22} aria-hidden="true" /> Chat with a business before you book</li>
+          </ul>
+        </aside>
+        <div className="auth-card panel">{children}</div>
+      </div>
+    </main>
+  )
 }

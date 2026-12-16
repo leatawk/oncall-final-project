@@ -33,8 +33,7 @@ export default function Layout() {
           <Outlet />
         </Suspense>
       </div>
-      {/* The home page stays short: no footer there. Every other page keeps the help and legal links. */}
-      {!isHome && <Footer />}
+      <Footer />
     </>
   )
 }

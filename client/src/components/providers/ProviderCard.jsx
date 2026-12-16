@@ -1,7 +1,7 @@
 // One business or professional: logo, name, category, short description, location and rating.
 // The name opens the profile; "Request" is the only other action.
 import { Link } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
+import { MapPin, BadgeCheck } from 'lucide-react'
 import BusinessLogo from '../ui/BusinessLogo.jsx'
 import SampleBadge from '../ui/SampleBadge.jsx'
 import RatingStars from '../ui/RatingStars.jsx'
@@ -30,7 +30,8 @@ export default function ProviderCard({ provider: p, serviceSlug, variant = 'list
       <BusinessLogo name={p.displayName} url={p.logoUrl} size={variant === 'compact' ? 'md' : 'lg'} />
       <div className="pcard-body">
         <h3 className="pcard-name">
-          <Link to={`/providers/${p.id}`}>{p.displayName}</Link> {p.isSample && <SampleBadge />}
+          <Link to={`/providers/${p.id}`}>{p.displayName}</Link>{' '}
+          {p.isSample ? <SampleBadge /> : <span className="badge badge-verified"><BadgeCheck size={13} aria-hidden="true" /> Verified</span>}
         </h3>
         <p className="pcard-service">
           {service?.name ?? p.category?.name ?? 'Professional services'}
@@ -38,7 +39,7 @@ export default function ProviderCard({ provider: p, serviceSlug, variant = 'list
         </p>
         {p.summary && variant !== 'compact' && <p className="pcard-summary">{p.summary}</p>}
         <div className="pcard-facts">
-          <RatingStars average={p.rating.average} count={p.rating.count} compact />
+          <RatingStars average={p.rating.average} count={p.rating.count} />
           <span className="pcard-place" title={distance ? 'Straight-line distance, not driving distance' : undefined}>
             <MapPin size={14} aria-hidden="true" />
             {p.city ?? 'Lebanon'}{distance && `, ${distance}`}

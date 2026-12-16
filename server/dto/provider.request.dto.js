@@ -1,6 +1,9 @@
+// Request DTOs: business search, profile and review list queries.
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 import { createChecker, SLUG_PATTERN } from '../utils/validate.js';
 
-export function searchQueryValidator(input) {
+export function searchQueryDto(input) {
   const c = createChecker(input);
   c.string('service', { max: 60, pattern: SLUG_PATTERN });
   c.string('category', { max: 60, pattern: SLUG_PATTERN, as: 'categorySlug' });
@@ -23,14 +26,20 @@ export function searchQueryValidator(input) {
   return c;
 }
 
-export function profileQueryValidator(input) {
+export function profileQueryDto(input) {
   const c = createChecker(input);
   c.coordinates('lat', 'lng', { required: false });
   return c;
 }
 
-export function reviewsQueryValidator(input) {
+export function reviewsQueryDto(input) {
   const c = createChecker(input);
   c.number('page', { min: 1, max: 1000, integer: true });
+  return c;
+}
+
+export function featuredQueryDto(input) {
+  const c = createChecker(input);
+  c.oneOf('sort', ['rated', 'popular']);
   return c;
 }

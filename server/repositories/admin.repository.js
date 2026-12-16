@@ -1,5 +1,6 @@
 // Administrator views: businesses by verification status, and reviews to moderate.
 import { query } from '../config/database.js';
+import { REVIEW_COLUMNS, REVIEW_JOINS } from './review.repository.js';
 
 export async function listProviders({ status, q }) {
   const params = [];
@@ -64,12 +65,10 @@ export async function listReviews({ hidden, page }) {
   }
   params.push(30, ((page ?? 1) - 1) * 30);
   const { rows } = await query(
-    `SELECT r.id, r.rating, r.comment, r.created_at, r.is_hidden, r.hidden_reason, r.hidden_at,
-            r.provider_id, pp.display_name, u.full_name AS reviewer_name, u.is_sample AS reviewer_is_sample,
-            count(*) OVER () AS total
-       FROM reviews r
+    `SELECT ${REVIEW_COLUMNS}, r.hidden_reason, r.hidden_at,
+            r.provider_id, pp.display_name, count(*) OVER () AS total
+       FROM reviews r ${REVIEW_JOINS}
        JOIN provider_profiles pp ON pp.user_id = r.provider_id
-       JOIN users u ON u.id = r.reviewer_id
       ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
       ORDER BY r.created_at DESC, r.id DESC
       LIMIT $${params.length - 1} OFFSET $${params.length}`,

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AuthShell from '../components/auth/AuthShell.jsx'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import Field from '../components/ui/Field.jsx'
@@ -35,8 +36,7 @@ export default function LoginPage() {
   if (user && !busy) return <Navigate to={next} replace />
 
   return (
-    <main className="page auth-page">
-      <div className="auth-card panel">
+    <AuthShell>
         <h1 className="page-title">Log in</h1>
         <p className="muted">
           {params.get('next')?.startsWith('/request')
@@ -58,7 +58,6 @@ export default function LoginPage() {
         <p className="auth-switch">
           New to OnCall? <Link to={`/signup${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>Create an account</Link>
         </p>
-      </div>
-    </main>
+    </AuthShell>
   )
 }

@@ -6,7 +6,7 @@ import { withTransaction } from '../config/database.js';
 import * as bookings from '../repositories/booking.repository.js';
 import * as notifications from '../repositories/notification.repository.js';
 import * as realtime from './realtime.service.js';
-import { ProviderRequest } from '../models/ProviderRequest.js';
+import { ProviderRequestDto } from '../dto/providerRequest.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
 const BUCKETS = ['new', 'quoted', 'booked', 'done', 'closed'];
@@ -17,7 +17,7 @@ export async function inbox(providerId, bucket) {
   const [rows, counts] = await Promise.all([bookings.listForProvider(providerId, bucket), bookings.countBuckets(providerId)]);
   return {
     counts: Object.fromEntries(BUCKETS.map((b) => [b, counts[b] ?? 0])),
-    requests: rows.map(ProviderRequest.fromRow),
+    requests: rows.map(ProviderRequestDto.fromRow),
   };
 }
 
@@ -25,7 +25,7 @@ export async function inboxItem(providerId, requestId) {
   const row = await bookings.findForProvider(providerId, requestId);
   if (!row) throw new HttpError(404, 'Request not found.');
   if (row.my_status === 'sent') await bookings.markViewed(providerId, requestId);
-  return ProviderRequest.fromRow(row, { detail: true });
+  return ProviderRequestDto.fromRow(row, { detail: true });
 }
 
 export async function sendQuotation(providerId, requestId, data) {
@@ -135,7 +135,7 @@ export async function review(customerId, bookingId, { rating, comment }) {
     try {
       await bookings.insertReview(client, booking, rating, comment);
     } catch (err) {
-      if (err.code === '23505') throw new HttpError(409, 'You have already reviewed this service.');
+      if (err.code === '23505') throw new HttpError(409, 'You have already reviewed this business. You can edit your review on its profile.');
       throw err;
     }
     await notifications.insertMany(client, [{

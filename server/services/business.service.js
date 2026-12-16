@@ -2,13 +2,13 @@
 // provider's id from the session, never from the request, so nobody can edit another business.
 import { withTransaction } from '../config/database.js';
 import * as business from '../repositories/business.repository.js';
-import { Business } from '../models/Business.js';
+import { BusinessDto } from '../dto/business.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
 export async function getOwn(providerId) {
   const row = await business.findOwn(providerId);
   if (!row) throw new HttpError(404, 'Business profile not found.');
-  return Business.fromOwnRow(row);
+  return BusinessDto.fromOwnRow(row);
 }
 
 export async function updateDetails(providerId, data) {

@@ -26,7 +26,7 @@ const PROVIDER_REQUEST = `
          q.proposed_end AS quote_end, q.message AS quote_message, q.status AS quote_status,
          b.id AS booking_id, b.status AS booking_status, b.scheduled_start, b.scheduled_end, b.agreed_price,
          b.completed_at, b.cancellation_reason, (b.provider_id = $1) AS booking_is_mine,
-         (SELECT r.rating FROM reviews r WHERE r.booking_id = b.id AND b.provider_id = $1 AND NOT r.is_hidden) AS review_rating,
+         (SELECT r.rating FROM reviews r WHERE r.reviewer_id = b.customer_id AND r.provider_id = b.provider_id AND b.provider_id = $1 AND NOT r.is_hidden AND NOT r.is_sample) AS review_rating,
          (SELECT c.id FROM conversations c
            WHERE c.customer_id = sr.customer_id AND c.provider_id = $1 AND c.request_id = sr.id) AS conversation_id,
          ${BUCKET} AS bucket

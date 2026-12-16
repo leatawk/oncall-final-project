@@ -1,8 +1,11 @@
+// Response DTOs: conversations and messages.
+// Turn database rows into the JSON the API sends: camelCase names, and only what the
+// viewer may see. Services never return raw rows.
 // Conversations as the viewer sees them: "other" is the business (for a customer)
 // or the customer (for a business).
-import { logoUrl } from './Business.js';
+import { logoUrl } from './business.response.dto.js';
 
-export class Conversation {
+export class ConversationDto {
   static base(r) {
     return {
       id: r.id,
@@ -21,12 +24,12 @@ export class Conversation {
   }
 
   static fromRow(r) {
-    return { ...Conversation.base(r), otherLastReadMessageId: r.their_last_read_id ?? null };
+    return { ...ConversationDto.base(r), otherLastReadMessageId: r.their_last_read_id ?? null };
   }
 
   static fromListRow(r, viewerId) {
     return {
-      ...Conversation.base(r),
+      ...ConversationDto.base(r),
       lastMessage: r.last_id
         ? { id: r.last_id, body: r.last_body, createdAt: r.last_at, mine: r.last_sender_id === viewerId }
         : null,

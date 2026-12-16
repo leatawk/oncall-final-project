@@ -64,3 +64,25 @@ export async function listPopularSubcategories(limit = 8) {
   );
   return rows;
 }
+
+// "Highly rated services": average of the visible reviews written about each service,
+// counting only approved businesses, and only services with at least 3 reviews.
+export async function listTopRatedSubcategories(limit = 6) {
+  const { rows } = await query(
+    `SELECT s.id, s.slug, s.name, s.description, c.slug AS category_slug, c.name AS category_name,
+            round(avg(r.rating)::numeric, 2) AS average, count(*)::int AS review_count,
+            count(DISTINCT r.provider_id)::int AS business_count
+       FROM reviews r
+       JOIN provider_profiles pp ON pp.user_id = r.provider_id AND pp.verification_status = 'verified'
+       JOIN users pu ON pu.id = pp.user_id AND pu.is_active
+       JOIN service_subcategories s ON s.id = r.subcategory_id AND s.is_active
+       JOIN service_categories c ON c.id = s.category_id AND c.is_active
+      WHERE NOT r.is_hidden
+      GROUP BY s.id, c.id
+     HAVING count(*) >= 3
+      ORDER BY avg(r.rating) DESC, count(*) DESC, s.name
+      LIMIT $1`,
+    [limit],
+  );
+  return rows;
+}

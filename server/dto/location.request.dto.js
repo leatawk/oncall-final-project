@@ -1,14 +1,17 @@
+// Request DTOs: places, addresses, service areas and the shared :id parameter.
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 import { createChecker } from '../utils/validate.js';
 
 // GET /api/geocode/search?q=...
-export function searchPlacesValidator(input) {
+export function searchPlacesDto(input) {
   const c = createChecker(input);
   c.string('q', { required: true, min: 3, max: 120, message: 'Enter at least 3 characters to search for a place.' });
   return c;
 }
 
 // GET /api/geocode/reverse?lat=..&lng=..
-export function reverseGeocodeValidator(input) {
+export function reverseGeocodeDto(input) {
   const c = createChecker(input);
   c.coordinates('lat', 'lng');
   return c;
@@ -20,7 +23,7 @@ function locationFields(c) {
   c.string('placeId', { max: 300 });
 }
 
-export function addressValidator(input) {
+export function addressDto(input) {
   const c = createChecker(input);
   c.string('label', { required: true, max: 50, message: 'Give this address a name, e.g. Home.' });
   c.string('city', { max: 80 });
@@ -38,7 +41,7 @@ export function addressValidator(input) {
 }
 
 // POST/PATCH /api/providers/me/service-areas
-export function serviceAreaValidator(input) {
+export function serviceAreaDto(input) {
   const c = createChecker(input);
   c.string('label', { required: true, max: 80, message: 'Give this area a short name, e.g. Baabda and Hazmieh.' });
   c.coordinates('lat', 'lng');
@@ -49,7 +52,7 @@ export function serviceAreaValidator(input) {
   return c;
 }
 
-export function idParamValidator(input) {
+export function idParamDto(input) {
   const c = createChecker(input);
   c.number('id', { required: true, min: 1, integer: true });
   return c;

@@ -1,18 +1,9 @@
 import * as catalogue from '../repositories/catalogue.repository.js';
 import { HttpError } from '../utils/httpError.js';
-
-const mapCategory = (c) => ({
-  id: c.id,
-  slug: c.slug,
-  name: c.name,
-  description: c.description,
-  icon: c.icon,
-  providerListings: c.provider_listings,
-  subcategories: c.subcategories.map((s) => ({ ...s, minPrice: s.minPrice === null ? null : Number(s.minPrice) })),
-});
+import { CategoryDto, ServiceDto } from '../dto/catalogue.response.dto.js';
 
 export async function listCategories() {
-  return (await catalogue.listCategoriesWithSubcategories()).map(mapCategory);
+  return (await catalogue.listCategoriesWithSubcategories()).map(CategoryDto.fromRow);
 }
 
 export async function getCategory(slug) {
@@ -22,14 +13,9 @@ export async function getCategory(slug) {
 }
 
 export async function listPopular() {
-  return (await catalogue.listPopularSubcategories(8)).map((s) => ({
-    id: s.id,
-    slug: s.slug,
-    name: s.name,
-    description: s.description,
-    categorySlug: s.category_slug,
-    categoryName: s.category_name,
-    providerCount: s.provider_count,
-    minPrice: s.min_price === null ? null : Number(s.min_price),
-  }));
+  return (await catalogue.listPopularSubcategories(8)).map(ServiceDto.fromPopularRow);
+}
+
+export async function listTopRated() {
+  return (await catalogue.listTopRatedSubcategories(6)).map(ServiceDto.fromTopRatedRow);
 }

@@ -1,7 +1,10 @@
+// Request DTOs: sign-up and log-in.
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 import { createChecker, EMAIL_PATTERN } from '../utils/validate.js';
-import { PHONE_PATTERN } from './business.validator.js';
+import { PHONE_PATTERN } from './business.request.dto.js';
 
-export function registerValidator(input) {
+export function registerDto(input) {
   const c = createChecker(input);
   c.oneOf('role', ['customer', 'provider'], { required: true });
   c.string('fullName', { required: true, min: 2, max: 120, message: 'Enter your full name.' });
@@ -32,7 +35,7 @@ export function registerValidator(input) {
   return c;
 }
 
-export function loginValidator(input) {
+export function loginDto(input) {
   const c = createChecker(input);
   c.string('email', { required: true, max: 254, pattern: EMAIL_PATTERN, message: 'Enter a valid email address.' });
   if (typeof input.password !== 'string' || input.password.length === 0) c.fail('password', 'Enter your password.');

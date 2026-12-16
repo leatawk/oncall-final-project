@@ -1,8 +1,8 @@
-// A single slim row: help and legal links, and who provides the maps and address data.
-// Not shown on the home page (see Layout), which stays short.
+// Navy band at the end of every page: help and legal links, and who provides the maps and address data.
 import { Link } from 'react-router-dom'
 import { site } from '../../config/site.js'
 import { useAuth } from '../../context/AuthContext.jsx'
+import Logo from '../ui/Logo.jsx'
 
 const SOCIAL_LABELS = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn' }
 
@@ -12,6 +12,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-inner">
+        <Logo inverse />
         <nav aria-label="Help and legal">
           <ul className="footer-links">
             {/* Before logging in, only the two legal pages are open */}

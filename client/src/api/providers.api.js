@@ -9,7 +9,8 @@ export function searchProviders(params, signal) {
   return api.get(`/providers/search?${qs}`, { signal })
 }
 
-export const fetchFeatured = (signal) => api.get('/providers/featured', { signal })
+// sort: 'rated' (best rated) or 'popular' (most reviewed)
+export const fetchFeatured = (sort, signal) => api.get(`/providers/featured${sort ? `?sort=${sort}` : ''}`, { signal })
 
 export function fetchProvider(id, point, signal) {
   const qs = point ? `?lat=${point.lat}&lng=${point.lng}` : ''

@@ -1,3 +1,6 @@
+// Request DTOs: a business's own listing (details, services and prices, hours, logo).
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 // Validation for a provider's own business listing: details, services and prices,
 // opening hours and logo.
 import { createChecker, EMAIL_PATTERN } from '../utils/validate.js';
@@ -6,7 +9,7 @@ export const PHONE_PATTERN = /^\+?[0-9 ]{7,20}$/;
 const PHONE_MESSAGE = 'Enter a valid phone number, e.g. +961 3 123 456.';
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function businessProfileValidator(input) {
+export function businessProfileDto(input) {
   const c = createChecker(input);
   c.string('displayName', { required: true, min: 2, max: 120, message: 'Enter the business name customers will see.' });
   c.oneOf('providerType', ['individual', 'business'], { required: true });
@@ -23,7 +26,7 @@ export function businessProfileValidator(input) {
 }
 
 // [{ subcategoryId, pricingType, basePrice, description }]
-export function businessServicesValidator(input) {
+export function businessServicesDto(input) {
   const c = createChecker(input);
   const list = input.services;
   if (!Array.isArray(list) || list.length === 0) {
@@ -59,7 +62,7 @@ export function businessServicesValidator(input) {
 }
 
 // [{ weekday 0-6 (0 = Sunday), start 'HH:MM', end 'HH:MM' }]
-export function businessHoursValidator(input) {
+export function businessHoursDto(input) {
   const c = createChecker(input);
   const list = input.hours;
   if (!Array.isArray(list) || list.length > 21) {
@@ -88,7 +91,7 @@ export function businessHoursValidator(input) {
 
 // { image: 'data:image/png;base64,...' }. The type is checked again from the file's own bytes.
 const MAX_LOGO_BYTES = 512 * 1024;
-export function logoValidator(input) {
+export function logoDto(input) {
   const c = createChecker(input);
   const m = typeof input.image === 'string' && input.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) {

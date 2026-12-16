@@ -1,6 +1,7 @@
 import * as providers from '../repositories/provider.repository.js';
 import * as catalogue from '../repositories/catalogue.repository.js';
-import { Provider } from '../models/Provider.js';
+import { ProviderDto } from '../dto/provider.response.dto.js';
+import { ReviewDto } from '../dto/review.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 import { env } from '../config/env.js';
 
@@ -24,41 +25,24 @@ export async function search(filters) {
       categoryName: service.category_name,
     },
     total,
-    providers: rows.map(Provider.fromSearchRow),
+    providers: rows.map(ProviderDto.fromSearchRow),
   };
 }
 
-export async function featured() {
-  return (await providers.listFeatured(6)).map(Provider.fromSearchRow);
+// sort: 'rated' (best rated, weighted by the number of reviews) or 'popular' (most reviewed)
+export async function featured(sort = 'rated') {
+  return (await providers.listFeatured(6, sort)).map(ProviderDto.fromSearchRow);
 }
 
-const mapReview = (r) => ({
-  id: r.id,
-  rating: r.rating,
-  comment: r.comment,
-  providerReply: r.provider_reply,
-  createdAt: r.created_at,
-  reviewerName: r.reviewer_first_name,
-  reviewerIsSample: r.reviewer_is_sample,
-  serviceName: r.service_name,
-});
-
-function mapSummary(s) {
-  return {
-    average: s.average === null ? null : Number(s.average),
-    count: s.count,
-    distribution: { 5: s.r5, 4: s.r4, 3: s.r3, 2: s.r2, 1: s.r1 },
-  };
-}
 
 export async function profile(id, point, viewer) {
   const row = await providers.findPublicProfile(id, point, viewer);
   if (!row) throw new HttpError(404, 'This professional does not exist or is not verified yet.');
   const [reviews, summary] = await Promise.all([providers.listReviews(id, 10), providers.reviewSummary(id)]);
   return {
-    ...Provider.fromProfileRow(row),
-    reviews: reviews.map(mapReview),
-    reviewSummary: mapSummary(summary),
+    ...ProviderDto.fromProfileRow(row),
+    reviews: reviews.map((r) => ReviewDto.fromRow(r, viewer?.id ?? null)),
+    reviewSummary: ReviewDto.summary(summary),
     // Development only: how to log in as a sample business to answer its messages
     sampleLogin: row.is_sample && !env.isProduction ? { email: row.email, password: SAMPLE_PASSWORD } : null,
   };
@@ -73,8 +57,8 @@ export async function reviews(id, page, viewer) {
     providers.reviewSummary(id),
   ]);
   return {
-    summary: mapSummary(summary),
-    reviews: rows.map(mapReview),
+    summary: ReviewDto.summary(summary),
+    reviews: rows.map((r) => ReviewDto.fromRow(r, viewer?.id ?? null)),
     page,
     totalPages: Math.max(1, Math.ceil(summary.count / REVIEWS_PER_PAGE)),
   };

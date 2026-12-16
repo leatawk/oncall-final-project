@@ -1,0 +1,19 @@
+import * as reviews from '../services/review.service.js';
+
+export async function mine(req, res) {
+  res.json(await reviews.mine(req.user, req.valid.id));
+}
+
+export async function create(req, res) {
+  const { id, ...body } = req.valid;
+  res.status(201).json(await reviews.create(req.user, id, body));
+}
+
+export async function update(req, res) {
+  const { id, ...body } = req.valid;
+  res.json(await reviews.update(req.user, id, body));
+}
+
+export async function remove(req, res) {
+  res.json(await reviews.remove(req.user, req.valid.id));
+}

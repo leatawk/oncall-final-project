@@ -10,6 +10,7 @@ import providerRequestRoutes from './providerRequest.routes.js';
 import bookingRoutes from './booking.routes.js';
 import conversationRoutes from './conversation.routes.js';
 import adminRoutes from './admin.routes.js';
+import reviewRoutes from './review.routes.js';
 import eventRoutes from './event.routes.js';
 
 const router = Router();
@@ -24,6 +25,7 @@ router.use('/requests', requestRoutes);
 router.use('/provider/requests', providerRequestRoutes);
 router.use('/bookings', bookingRoutes);
 router.use('/conversations', conversationRoutes);
+router.use('/reviews', reviewRoutes);
 router.use('/admin', adminRoutes);
 router.use('/events', eventRoutes);
 

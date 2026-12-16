@@ -1,6 +1,9 @@
+// Request DTOs: a customer's service request.
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 import { createChecker } from '../utils/validate.js';
 
-export function createRequestValidator(input) {
+export function createRequestDto(input) {
   const c = createChecker(input);
   c.number('subcategoryId', { required: true, min: 1, integer: true });
   c.string('title', { required: true, min: 3, max: 120 });

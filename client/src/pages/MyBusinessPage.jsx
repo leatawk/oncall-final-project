@@ -2,7 +2,7 @@
 // prices, opening hours, and links to the service area and the public profile.
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Loader2, Check, Clock3, CircleAlert, ShieldCheck, Upload, Trash2, MapPin, ExternalLink } from 'lucide-react'
+import { Loader2, Check, Clock3, CircleAlert, ShieldCheck, Upload, Trash2, MapPin, ExternalLink, Star, Wrench } from 'lucide-react'
 import { useApi } from '../hooks/useApi.js'
 import { useCatalogue } from '../hooks/useCatalogue.js'
 import { fetchMyBusiness, saveBusinessDetails, saveBusinessServices, saveBusinessHours, uploadBusinessLogo, removeBusinessLogo } from '../api/business.api.js'
@@ -363,6 +363,23 @@ export default function MyBusinessPage() {
         {b && (
           <div className="biz-layout">
             <StatusBanner b={b} />
+            <ul className="dash-stats" aria-label="Your business at a glance">
+              <li className="dash-stat tone-yellow">
+                <Star size={22} aria-hidden="true" />
+                <strong>{b.rating.count ? b.rating.average.toFixed(1) : '–'}</strong>
+                <span>{b.rating.count ? <Link to={`/providers/${b.id}#reviews`}>{b.rating.count} review{b.rating.count === 1 ? '' : 's'}</Link> : 'No reviews yet'}</span>
+              </li>
+              <li className="dash-stat tone-teal">
+                <Wrench size={22} aria-hidden="true" />
+                <strong>{b.services.length}</strong>
+                <span>Service{b.services.length === 1 ? '' : 's'} offered</span>
+              </li>
+              <li className="dash-stat tone-blue">
+                <MapPin size={22} aria-hidden="true" />
+                <strong>{b.serviceAreaCount}</strong>
+                <span>Service area{b.serviceAreaCount === 1 ? '' : 's'}</span>
+              </li>
+            </ul>
             {b.missing.length > 0 && (
               <div className="panel biz-todo">
                 <h2 className="panel-title">To complete your listing</h2>

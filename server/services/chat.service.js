@@ -3,13 +3,13 @@
 import { withTransaction } from '../config/database.js';
 import * as chat from '../repositories/chat.repository.js';
 import * as realtime from './realtime.service.js';
-import { Conversation } from '../models/Conversation.js';
+import { ConversationDto } from '../dto/conversation.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
 const NOT_FOUND = 'Conversation not found.';
 
 export async function list(userId) {
-  return (await chat.listForUser(userId)).map((r) => Conversation.fromListRow(r, userId));
+  return (await chat.listForUser(userId)).map((r) => ConversationDto.fromListRow(r, userId));
 }
 
 export async function unreadCount(userId) {
@@ -42,13 +42,13 @@ export async function get(userId, conversationId, { before } = {}) {
   const row = await chat.findForUser(userId, conversationId);
   if (!row) throw new HttpError(404, NOT_FOUND); // not a participant: same answer as "does not exist"
   const { messages, hasMore } = await chat.listMessages(conversationId, { before });
-  return { conversation: Conversation.fromRow(row, userId), messages: messages.map(Conversation.message), hasMore };
+  return { conversation: ConversationDto.fromRow(row, userId), messages: messages.map(ConversationDto.message), hasMore };
 }
 
 export async function send(userId, conversationId, body) {
   const row = await chat.findForUser(userId, conversationId);
   if (!row) throw new HttpError(404, NOT_FOUND);
-  const message = Conversation.message(
+  const message = ConversationDto.message(
     await withTransaction((client) => chat.insertMessage(client, conversationId, userId, body)),
   );
   const otherId = row.customer_id === userId ? row.provider_id : row.customer_id;

@@ -11,3 +11,7 @@ export async function getCategory(req, res) {
 export async function listPopular(_req, res) {
   res.json({ services: await catalogue.listPopular() });
 }
+
+export async function listTopRated(_req, res) {
+  res.json({ services: await catalogue.listTopRated() });
+}

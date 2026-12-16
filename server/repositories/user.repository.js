@@ -1,6 +1,6 @@
 // SQL for users and their profiles. Always parameterized ($1, $2 ...).
 import { query } from '../config/database.js';
-import { User } from '../models/User.js';
+import { UserDto } from '../dto/user.response.dto.js';
 
 const SELECT_USER = `
   SELECT u.*, pp.verification_status, pp.display_name
@@ -9,12 +9,12 @@ const SELECT_USER = `
 
 export async function findByEmail(email) {
   const { rows } = await query(`${SELECT_USER} WHERE lower(u.email) = lower($1)`, [email]);
-  return User.fromRow(rows[0]);
+  return UserDto.fromRow(rows[0]);
 }
 
 export async function findById(id) {
   const { rows } = await query(`${SELECT_USER} WHERE u.id = $1`, [id]);
-  return User.fromRow(rows[0]);
+  return UserDto.fromRow(rows[0]);
 }
 
 // Runs inside the caller's transaction (client) so user + profile are created together.

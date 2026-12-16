@@ -1,5 +1,8 @@
+// Response DTOs: the logged-in user.
+// Turn database rows into the JSON the API sends: camelCase names, and only what the
+// viewer may see. Services never return raw rows.
 // Converts a users row into safe objects. password_hash never leaves this file.
-export class User {
+export class UserDto {
   constructor(row) {
     this.id = row.id;
     this.email = row.email;
@@ -14,7 +17,7 @@ export class User {
   }
 
   static fromRow(row) {
-    return row ? new User(row) : null;
+    return row ? new UserDto(row) : null;
   }
 
   toPublic() {

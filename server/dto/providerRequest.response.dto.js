@@ -1,9 +1,12 @@
+// Response DTOs: a request as the business sees it.
+// Turn database rows into the JSON the API sends: camelCase names, and only what the
+// viewer may see. Services never return raw rows.
 // A service request as the professional it was sent to sees it.
 // Before a booking: the customer's first name and the area only. After the customer
 // books this professional: full name and the exact address.
 const toNumber = (v) => (v === null || v === undefined ? null : Number(v));
 
-export class ProviderRequest {
+export class ProviderRequestDto {
   static fromRow(r, { detail = false } = {}) {
     const booked = r.booking_id && r.booking_is_mine;
     return {

@@ -1,8 +1,11 @@
-import { logoUrl } from './Business.js';
+// Response DTOs: a customer's request with quotations and booking.
+// Turn database rows into the JSON the API sends: camelCase names, and only what the
+// viewer may see. Services never return raw rows.
+import { logoUrl } from './business.response.dto.js';
 
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
-export class ServiceRequest {
+export class ServiceRequestDto {
   static fromRow(r) {
     return {
       id: r.id,
@@ -61,7 +64,8 @@ export class ServiceRequest {
             cancellationReason: r.booking.cancellation_reason,
             review: r.booking.review
               ? { id: r.booking.review.id, rating: r.booking.review.rating, comment: r.booking.review.comment,
-                  createdAt: r.booking.review.created_at, hidden: r.booking.review.hidden }
+                  createdAt: r.booking.review.created_at, updatedAt: r.booking.review.updated_at ?? null,
+                  hidden: r.booking.review.hidden }
               : null,
           }
         : null,

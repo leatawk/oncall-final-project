@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FileText, Plus, ChevronRight } from 'lucide-react'
+import { FileText, Plus, ChevronRight, Hourglass, CalendarCheck, CircleCheckBig } from 'lucide-react'
 import { useApi } from '../hooks/useApi.js'
 import { fetchMyRequests } from '../api/requests.api.js'
 import ErrorMessage from '../components/ui/ErrorMessage.jsx'
@@ -7,6 +7,15 @@ import Loading from '../components/ui/Loading.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import { formatDate } from '../utils/format.js'
 import { requestStatusLabel } from '../utils/status.js'
+
+// Where each request stands, for the three tiles at the top
+function stage(r) {
+  if (r.booking?.status === 'completed') return 'done'
+  if (r.booking && r.booking.status !== 'cancelled') return 'booked'
+  if (['open', 'quoted'].includes(r.status)) return 'waiting'
+  return 'closed'
+}
+const STAGE_ICON = { waiting: Hourglass, booked: CalendarCheck, done: CircleCheckBig, closed: FileText }
 
 export default function MyRequestsPage() {
   const { data, error, loading, reload } = useApi((signal) => fetchMyRequests(signal), [])
@@ -29,10 +38,25 @@ export default function MyRequestsPage() {
           </EmptyState>
         )}
         {data && data.requests.length > 0 && (
+          <ul className="dash-stats" aria-label="Your requests at a glance">
+            {[['waiting', 'Waiting for quotations', 'tone-blue'], ['booked', 'Booked', 'tone-teal'], ['done', 'Completed', 'tone-yellow']].map(([key, label, tone]) => {
+              const Icon = STAGE_ICON[key]
+              return (
+                <li key={key} className={`dash-stat ${tone}`}>
+                  <Icon size={22} aria-hidden="true" />
+                  <strong>{data.requests.filter((r) => stage(r) === key).length}</strong>
+                  <span>{label}</span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {data && data.requests.length > 0 && (
           <ul className="request-list">
             {data.requests.map((r) => (
               <li key={r.id}>
                 <Link to={`/requests/${r.id}`} className="request-row">
+                  {(() => { const Icon = STAGE_ICON[stage(r)]; return <span className={`request-row-icon stage-${stage(r)}`} aria-hidden="true"><Icon size={22} /></span> })()}
                   <div>
                     <p className="muted">{r.service.name}</p>
                     <h2>{r.title}</h2>

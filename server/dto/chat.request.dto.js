@@ -1,25 +1,28 @@
+// Request DTOs: conversations and messages.
+// Each function lists exactly the fields a client may send and checks them. Only those
+// fields, cleaned, reach the controllers (as req.valid); anything else in the request is dropped.
 import { createChecker } from '../utils/validate.js';
 
-export function startConversationValidator(input) {
+export function startConversationDto(input) {
   const c = createChecker(input);
   c.number('providerId', { min: 1, integer: true });
   c.number('requestId', { min: 1, integer: true });
   return c;
 }
 
-export function messageValidator(input) {
+export function messageDto(input) {
   const c = createChecker(input);
   c.string('body', { required: true, min: 1, max: 4000, message: 'Write a message first.' });
   return c;
 }
 
-export function readValidator(input) {
+export function readDto(input) {
   const c = createChecker(input);
   c.number('lastMessageId', { min: 1, integer: true });
   return c;
 }
 
-export function messagesQueryValidator(input) {
+export function messagesQueryDto(input) {
   const c = createChecker(input);
   c.number('before', { min: 1, integer: true });
   return c;

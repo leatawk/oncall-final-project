@@ -4,8 +4,8 @@ export async function search(req, res) {
   res.json(await providers.search(req.valid));
 }
 
-export async function featured(_req, res) {
-  res.json({ providers: await providers.featured() });
+export async function featured(req, res) {
+  res.json({ providers: await providers.featured(req.valid?.sort) });
 }
 
 export async function profile(req, res) {
