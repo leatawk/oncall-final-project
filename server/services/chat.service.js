@@ -46,8 +46,10 @@ export async function get(userId, conversationId, { before } = {}) {
   return { conversation: ConversationDto.fromRow(row, userId), messages: messages.map(ConversationDto.message), hasMore };
 }
 
-// Saves the message. When a customer writes the first message of a conversation, the business's
-// automatic reply (if it is on) is saved right after it, in the same transaction, once.
+// Saves the message. When a customer writes and the business has not answered anything yet in this
+// conversation (a new conversation, or an older one where the business never replied), the business's
+// automatic reply (if it is on) is saved right after it, in the same transaction. At most once per
+// conversation: the unique index messages_one_auto_reply_idx guarantees it.
 // A retry with the same clientRef stores nothing new and returns the message already saved.
 export async function send(userId, conversationId, body, clientRef = null) {
   const row = await chat.findForUser(userId, conversationId);
@@ -56,7 +58,7 @@ export async function send(userId, conversationId, body, clientRef = null) {
     const { message, duplicate } = await chat.insertMessage(client, conversationId, userId, body, clientRef);
     if (duplicate) return { message, autoReply: null, duplicate };
     let autoReply = null;
-    if (userId === row.customer_id && (await chat.isFirstMessage(client, conversationId, message.id))) {
+    if (userId === row.customer_id && (await chat.businessHasNotAnswered(client, conversationId, row.provider_id))) {
       const settings = await chat.autoReplySettings(client, row.provider_id);
       if (settings?.auto_reply_enabled) {
         autoReply = await chat.insertAutoReply(client, conversationId, row.provider_id,

@@ -118,8 +118,9 @@ export async function insertMessage(client, conversationId, senderId, body, clie
 }
 
 // True when this is the first message of the conversation (nothing was written before it)
-export async function isFirstMessage(client, conversationId, messageId) {
-  const { rows } = await client.query('SELECT 1 FROM messages WHERE conversation_id = $1 AND id < $2 LIMIT 1', [conversationId, messageId]);
+// True while the business has written nothing in this conversation (no reply, no automatic reply)
+export async function businessHasNotAnswered(client, conversationId, providerId) {
+  const { rows } = await client.query('SELECT 1 FROM messages WHERE conversation_id = $1 AND sender_id = $2 LIMIT 1', [conversationId, providerId]);
   return rows.length === 0;
 }
 
