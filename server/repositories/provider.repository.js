@@ -46,8 +46,14 @@ export async function searchProviders(f) {
   const serviceWhere = ['ps.is_active', 'ss.is_active', 'sc.is_active'];
   if (f.subcategoryId) serviceWhere.push(`ps.subcategory_id = ${p(f.subcategoryId)}`);
   if (f.categorySlug) serviceWhere.push(`sc.slug = ${p(f.categorySlug)}`);
+  // A business looked up by its name is shown even outside the chosen area, and first.
+  // Free text: any business whose name contains it (3+ letters). Text that is also a service or
+  // category name ("Makeup Artist"): only a business with exactly that name.
+  let nameMatch = null;
   if (f.q) {
     const like = p(`%${escapeLike(f.q)}%`);
+    if (f.subcategoryId || f.categorySlug) nameMatch = `lower(pp.display_name) = lower(${p(f.q.trim())})`;
+    else if (f.q.trim().length >= 3) nameMatch = `pp.display_name ILIKE ${like}`;
     serviceWhere.push(`(ss.name ILIKE ${like} OR sc.name ILIKE ${like} OR pp.display_name ILIKE ${like} OR pp.bio ILIKE ${like})`);
   }
   if (f.maxPrice !== undefined) {
@@ -62,11 +68,12 @@ export async function searchProviders(f) {
     'pp.accepts_requests',
   ];
   if (hasPoint) {
-    providerWhere.push(`ST_DWithin(pp.base_location, ${point}, ${p(f.radiusM)})`);
-    // ...and the provider says they serve this exact point
-    providerWhere.push(`EXISTS (SELECT 1 FROM provider_service_areas a
-                                 WHERE a.provider_id = pp.user_id AND a.is_active
-                                   AND ST_DWithin(a.center, ${point}, a.radius_m))`);
+    // Within the distance of the chosen place, and the provider says they serve this exact point
+    const near = `(ST_DWithin(pp.base_location, ${point}, ${p(f.radiusM)})
+         AND EXISTS (SELECT 1 FROM provider_service_areas a
+                      WHERE a.provider_id = pp.user_id AND a.is_active
+                        AND ST_DWithin(a.center, ${point}, a.radius_m)))`;
+    providerWhere.push(nameMatch ? `(${nameMatch} OR ${near})` : near);
   }
   if (f.minRating !== undefined) providerWhere.push(`pp.rating_count > 0 AND pp.rating_avg >= ${p(f.minRating)}`);
   if (f.providerType) providerWhere.push(`pp.provider_type = ${p(f.providerType)}`);
@@ -112,7 +119,7 @@ export async function searchProviders(f) {
       JOIN provider_profiles pp ON pp.user_id = m.user_id
       JOIN users u ON u.id = pp.user_id
       LEFT JOIN service_categories pc ON pc.id = pp.category_id
-     ORDER BY ${order}, u.id
+     ORDER BY ${nameMatch ? `(${nameMatch}) DESC, ` : ''}${order}, u.id
      LIMIT ${p(f.limit ?? 20)} OFFSET ${p(f.offset ?? 0)}`;
 
   const { rows } = await query(sql, params);

@@ -12,7 +12,8 @@
     "db:seed": "node database/seed.js",
     "db:samples": "node database/samples.js",
     "db:samples:remove": "node database/samples.js --remove",
-    "admin:create": "node database/create-admin.js"
+    "admin:create": "node database/create-admin.js",
+    "db:demo-bookings": "node database/demo-bookings.js"
   },
   "engines": {
     "node": ">=22.12.0"

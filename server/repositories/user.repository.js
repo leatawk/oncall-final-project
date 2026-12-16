@@ -32,7 +32,8 @@ export async function createCustomer(client, { email, passwordHash, fullName, ph
   return id;
 }
 
-// A professional account = user + business listing (pending until an administrator approves it)
+// A professional account = user + business listing (live at once: customers can find it right away;
+// administrators can still suspend or reject it later)
 // + the services it offers inside its category (price on request until the owner sets prices).
 export async function createProvider(client, { email, passwordHash, fullName, phone, providerType, displayName, city,
   categoryId, subcategoryIds, businessPhone }) {
@@ -43,8 +44,9 @@ export async function createProvider(client, { email, passwordHash, fullName, ph
   );
   const id = rows[0].id;
   await client.query(
-    `INSERT INTO provider_profiles (user_id, provider_type, display_name, base_city, category_id, business_phone)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
+    `INSERT INTO provider_profiles (user_id, provider_type, display_name, base_city, category_id, business_phone,
+                                    verification_status, verified_at)
+     VALUES ($1, $2, $3, $4, $5, $6, 'verified', now())`,
     [id, providerType, displayName, city ?? null, categoryId, businessPhone],
   );
   for (const subcategoryId of subcategoryIds) {

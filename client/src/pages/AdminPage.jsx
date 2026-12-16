@@ -1,4 +1,5 @@
-// Administrators: approve, reject or suspend business listings, and hide reviews that break the rules.
+// Administrators: suspend (or make live again) business listings, and hide reviews that break the rules.
+// Businesses go live as soon as they are created.
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search, Loader2, Star, ExternalLink, Phone, Mail } from 'lucide-react'
@@ -11,9 +12,10 @@ import EmptyState from '../components/ui/EmptyState.jsx'
 import RatingStars from '../components/ui/RatingStars.jsx'
 import { formatDate } from '../utils/format.js'
 
+// New businesses are live at once; administrators suspend or reject a listing that breaks the rules
 const STATUSES = [
+  ['verified', 'Live'],
   ['pending', 'Waiting'],
-  ['verified', 'Approved'],
   ['rejected', 'Rejected'],
   ['suspended', 'Suspended'],
 ]
@@ -102,7 +104,7 @@ function BusinessRow({ b, onChanged }) {
           <Link to={`/providers/${b.id}`} className="button button-ghost button-small"><ExternalLink size={16} aria-hidden="true" /> Preview</Link>
           {b.status !== 'verified' && (
             <button type="button" className="button button-primary button-small" onClick={approve} disabled={state.busy}>
-              {state.busy && <Loader2 size={16} className="spin" aria-hidden="true" />} Approve
+              {state.busy && <Loader2 size={16} className="spin" aria-hidden="true" />} {b.status === 'pending' ? 'Approve' : 'Make live again'}
             </button>
           )}
           {b.status === 'pending' && <button type="button" className="button button-secondary button-small" onClick={() => setAsking('rejected')}>Reject</button>}
@@ -125,7 +127,7 @@ function BusinessRow({ b, onChanged }) {
 
 function Businesses() {
   const [params, setParams] = useSearchParams()
-  const status = STATUSES.some(([s]) => s === params.get('status')) ? params.get('status') : 'pending'
+  const status = STATUSES.some(([s]) => s === params.get('status')) ? params.get('status') : 'verified'
   const [q, setQ] = useState('')
   const [query, setQuery] = useState('')
   const { data, error, loading, reload } = useApi((signal) => fetchAdminProviders(status, query, signal), [status, query])
@@ -152,7 +154,7 @@ function Businesses() {
       {loading && !data && <Loading label="Loading businesses" />}
       {data && data.providers.length === 0 && (
         <EmptyState title={status === 'pending' ? 'Nothing waiting for approval' : 'No businesses here'}>
-          {status === 'pending' ? 'New business registrations appear here.' : 'Try another tab or search.'}
+          {status === 'pending' ? 'New businesses go live at once, so this list is usually empty.' : 'Try another tab or search.'}
         </EmptyState>
       )}
       {data && data.providers.length > 0 && (

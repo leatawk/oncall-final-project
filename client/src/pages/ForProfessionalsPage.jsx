@@ -7,13 +7,13 @@ const POINTS = [
   ['You set the price', 'Show a fixed or hourly price, or reply to each request with your own quotation.'],
   ['Your hours', 'Customers see the days and times you work.'],
   ['Paid in cash', 'The customer pays you directly when the job is done.'],
-  ['A verified profile', 'Our team checks every professional, so customers know who is coming.'],
+  ['Live right away', 'Your listing appears in search as soon as you create it. Customers rate the work you do.'],
 ]
 
 const STEPS = [
   ['Create your account', 'Tell us whether you work alone or as a business.'],
   ['Set your service area', 'Search for the town you work from and choose how far you travel.'],
-  ['Get verified', 'Our team reviews your profile. Customers can find you once it is approved.'],
+  ['Go live', 'Customers can find your business as soon as you create it.'],
   ['Receive requests', 'Reply with quotations and confirm bookings.'],
 ]
 

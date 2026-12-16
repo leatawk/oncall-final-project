@@ -194,7 +194,7 @@ export default function ProviderProfilePage() {
               <div className="profile-hero-main">
                 <h1 id="profile-name" className="page-title">
                   {p.displayName}
-                  {p.isSample ? <SampleBadge /> : listed && <span className="badge badge-verified"><BadgeCheck size={14} aria-hidden="true" /> Verified</span>}
+                  {p.isSample && <SampleBadge />}
                 </h1>
                 <p className="profile-sub">
                   {p.category && (

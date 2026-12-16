@@ -2,7 +2,7 @@
 // popular services, highly rated services and popular businesses. Everything comes from
 // the database: categories, review averages and businesses are never made up here.
 import { Link } from 'react-router-dom'
-import { ChevronRight, X, Clock3, ShieldCheck, CircleAlert, BadgeCheck, Briefcase } from 'lucide-react'
+import { ChevronRight, X, Clock3, ShieldCheck, CircleAlert, Briefcase } from 'lucide-react'
 import Stars from '../components/ui/Stars.jsx'
 import BusinessLogo from '../components/ui/BusinessLogo.jsx'
 import SampleBadge from '../components/ui/SampleBadge.jsx'
@@ -120,7 +120,7 @@ function TopRatedServices() {
 // The most reviewed businesses, the best of each category first
 function PopularBusinesses() {
   const { data, error } = useApi((signal) => fetchFeatured('popular', signal), [])
-  if (error || (data && !data.providers.length)) return <p className="muted">Approved businesses appear here as customers review them.</p>
+  if (error || (data && !data.providers.length)) return <p className="muted">Businesses appear here as customers review them.</p>
   if (!data) return <ul className="biz-grid" aria-busy="true">{Array.from({ length: 6 }, (_, i) => <li key={i} className="popular-skeleton biz-skeleton" />)}</ul>
   return (
     <ul className="biz-grid">
@@ -142,7 +142,7 @@ function PopularBusinesses() {
                 </span>
               ) : <span className="rating rating-new">New on OnCall</span>}
               <span className="muted">{p.city ?? 'Lebanon'}</span>
-              {p.isSample ? <SampleBadge /> : <span className="badge badge-verified"><BadgeCheck size={13} aria-hidden="true" /> Verified</span>}
+              {p.isSample && <SampleBadge />}
             </span>
           </Link>
         </li>

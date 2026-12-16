@@ -18,7 +18,7 @@ export function buildSearchUrl({ service, category, q, location, extra = {} }) {
   const qs = new URLSearchParams()
   if (service) qs.set('service', service)
   else if (category) qs.set('category', category)
-  else if (q) qs.set('q', q)
+  if (q) qs.set('q', q) // with a service: the typed words, so a business with exactly that name comes first
   if (location) {
     qs.set('lat', location.lat.toFixed(7))
     qs.set('lng', location.lng.toFixed(7))
@@ -83,7 +83,8 @@ export default function ServiceSearchBar({ variant = 'hero', initialText = '', k
       buildSearchUrl({
         service: s?.type === 'service' ? s.slug : undefined,
         category: s?.type === 'category' ? s.slug : undefined,
-        q: s ? undefined : text.trim(),
+        // Typed text that is exactly a service name may also be a business name ("Makeup Artist"): send both
+        q: !s ? text.trim() : s.type === 'service' && text.trim().toLowerCase() === s.name.toLowerCase() ? text.trim() : undefined,
         location: loc,
         extra: keep,
       }),

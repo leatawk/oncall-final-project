@@ -1,7 +1,7 @@
 // One business or professional: logo, name, category, short description, location and rating.
 // The name opens the profile; "Request" is the only other action.
 import { Link } from 'react-router-dom'
-import { MapPin, BadgeCheck } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import BusinessLogo from '../ui/BusinessLogo.jsx'
 import SampleBadge from '../ui/SampleBadge.jsx'
 import RatingStars from '../ui/RatingStars.jsx'
@@ -31,7 +31,7 @@ export default function ProviderCard({ provider: p, serviceSlug, variant = 'list
       <div className="pcard-body">
         <h3 className="pcard-name">
           <Link to={`/providers/${p.id}`}>{p.displayName}</Link>{' '}
-          {p.isSample ? <SampleBadge /> : <span className="badge badge-verified"><BadgeCheck size={13} aria-hidden="true" /> Verified</span>}
+          {p.isSample && <SampleBadge />}
         </h3>
         <p className="pcard-service">
           {service?.name ?? p.category?.name ?? 'Professional services'}

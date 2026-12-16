@@ -6,7 +6,7 @@ export default function AuthShell({ children }) {
         <aside className="auth-aside">
           <span className="auth-shape auth-shape-a" aria-hidden="true" />
           <span className="auth-shape auth-shape-b" aria-hidden="true" />
-          <p className="auth-aside-title">Help for your home, car, pets and more, from approved businesses near you.</p>
+          <p className="auth-aside-title">Help for your home, car, pets and more, from businesses near you.</p>
         </aside>
         <div className="auth-card panel">{children}</div>
       </div>

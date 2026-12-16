@@ -1,4 +1,4 @@
-// Creates an administrator account (administrators approve businesses and moderate reviews).
+// Creates an administrator account (administrators can suspend businesses and moderate reviews).
 // Usage, from the server folder:
 //   npm run admin:create -- admin@example.com "A strong password 123" "Your Name"
 import bcrypt from 'bcrypt';
@@ -19,7 +19,7 @@ async function main() {
     `INSERT INTO users (email, password_hash, role, full_name) VALUES (lower($1), $2, 'admin', $3)`,
     [email, hash, fullName],
   );
-  console.log(`[admin] Administrator ${email} created. Log in on the website to approve businesses.`);
+  console.log(`[admin] Administrator ${email} created. Log in on the website to manage businesses and reviews.`);
 }
 
 main()
