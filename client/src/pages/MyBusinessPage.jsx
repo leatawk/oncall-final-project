@@ -347,6 +347,19 @@ function HoursSection({ b, onChange }) {
 
 // The message customers receive at once when they start a conversation with the business
 function AutoReplySection({ b, onChange }) {
+  if (!b.autoReply) {
+    // The server did not send the settings (it is running an older version): say so instead of failing
+    return (
+      <section className="panel biz-section" aria-labelledby="auto-reply-title">
+        <h2 id="auto-reply-title" className="panel-title">Automatic reply</h2>
+        <p className="alert alert-warning" role="status">Automatic reply settings are not available right now. Reload the page in a moment.</p>
+      </section>
+    )
+  }
+  return <AutoReplyForm b={b} onChange={onChange} />
+}
+
+function AutoReplyForm({ b, onChange }) {
   const [enabled, setEnabled] = useState(b.autoReply.enabled)
   const [message, setMessage] = useState(b.autoReply.message ?? '')
   const [state, setState] = useState({ busy: false, error: null, saved: false })

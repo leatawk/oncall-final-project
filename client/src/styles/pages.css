@@ -428,15 +428,11 @@ dl.review-list dd { margin: 0; display: grid; gap: 2px; }
 .auth-shape-a { width: 320px; height: 320px; right: -110px; top: -120px; background: var(--teal-500); opacity: 0.35; }
 .auth-shape-b { width: 160px; height: 160px; left: -50px; top: 90px; border: 26px solid var(--lavender-500); opacity: 0.5; }
 .auth-aside-title { position: relative; font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; max-width: 18ch; }
-.auth-points { position: relative; list-style: none; display: grid; gap: var(--space-3); font-size: var(--text-base); color: rgba(255, 255, 255, 0.9); }
-.auth-points li { display: flex; align-items: center; gap: var(--space-3); }
-.auth-points svg { color: var(--teal-200); flex: none; }
 .auth-card { width: 100%; display: grid; gap: var(--space-5); padding: var(--space-10); border: 0; border-radius: 0; box-shadow: none; }
 @media (max-width: 900px) {
   .auth-layout { grid-template-columns: minmax(0, 1fr); width: min(560px, calc(100% - 2 * var(--space-4))); }
   .auth-aside { padding: var(--space-6); gap: var(--space-4); }
   .auth-aside-title { font-size: var(--text-xl); max-width: none; }
-  .auth-points { display: none; }
   .auth-shape-b { display: none; }
 }
 .auth-switch { text-align: center; color: var(--ink-muted); }

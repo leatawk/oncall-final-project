@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import Loading from '../ui/Loading.jsx'
+import PageErrorBoundary from './PageErrorBoundary.jsx'
 
 // Scrolls to the top on page change, or to #section links.
 function ScrollManager() {
@@ -29,9 +30,11 @@ export default function Layout() {
       <ScrollManager />
       <Navbar />
       <div id="main-content" className={`main-content ${isHome ? 'main-content-home' : ''}`}>
-        <Suspense fallback={<Loading label="Loading page" />}>
-          <Outlet />
-        </Suspense>
+        <PageErrorBoundary key={pathname}>
+          <Suspense fallback={<Loading label="Loading page" />}>
+            <Outlet />
+          </Suspense>
+        </PageErrorBoundary>
       </div>
       <Footer />
     </>
