@@ -1,6 +1,7 @@
 // Provider discovery with PostGIS. All distances are straight-line metres
 // from ST_Distance on GEOGRAPHY columns — NOT driving distances.
 import { query } from '../config/database.js';
+import { REVIEW_COLUMNS, REVIEW_JOINS } from './review.repository.js';
 
 const BEIRUT_TODAY = `(now() AT TIME ZONE 'Asia/Beirut')::date`;
 
@@ -118,7 +119,10 @@ export async function searchProviders(f) {
   return { rows, total: rows[0]?.total ?? 0 };
 }
 
-export async function listFeatured(limit = 6) {
+export async function listFeatured(limit = 6, sort = 'rated') {
+  const order = sort === 'popular'
+    ? 'pp.rating_count DESC, pp.rating_avg DESC NULLS LAST'
+    : 'pp.rating_avg * ln(pp.rating_count + 2) DESC NULLS LAST, pp.rating_count DESC';
   const { rows } = await query(
     `SELECT u.id, u.full_name, u.is_sample,
             pp.display_name, pp.provider_type, pp.base_city, pp.years_experience,
@@ -138,7 +142,8 @@ export async function listFeatured(limit = 6) {
           WHERE ps.provider_id = pp.user_id AND ps.is_active
        ) s ON s.services IS NOT NULL
       WHERE u.is_active AND pp.verification_status = 'verified' AND pp.accepts_requests
-      ORDER BY pp.rating_avg * ln(pp.rating_count + 2) DESC, pp.rating_count DESC, u.id
+      -- the best of each category first, so the list mixes categories
+      ORDER BY row_number() OVER (PARTITION BY pp.category_id ORDER BY ${order}, u.id), ${order}, u.id
       LIMIT $1`,
     [limit],
   );
@@ -155,7 +160,7 @@ export async function findPublicProfile(id, point, viewer = null) {
     distance = `ST_Distance(pp.base_location, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography)`;
   }
   const { rows } = await query(
-    `SELECT u.id, u.full_name, u.is_sample, u.created_at,
+    `SELECT u.id, u.email, u.full_name, u.is_sample, u.created_at,
             pp.display_name, pp.provider_type, pp.base_city, pp.years_experience, pp.bio,
             pp.rating_avg, pp.rating_count, ${LISTING_COLUMNS},
             pp.business_phone, pp.whatsapp, pp.contact_email, pp.website, pp.verification_status,
@@ -181,16 +186,11 @@ export async function findPublicProfile(id, point, viewer = null) {
 }
 
 // Visible reviews only (an administrator may hide one); newest first
+// Visible reviews of a business, newest first (with or without a booking)
 export async function listReviews(providerId, limit = 10, offset = 0) {
   const { rows } = await query(
-    `SELECT r.id, r.rating, r.comment, r.provider_reply, r.created_at,
-            split_part(u.full_name, ' ', 1) AS reviewer_first_name, u.is_sample AS reviewer_is_sample,
-            ss.name AS service_name
-       FROM reviews r
-       JOIN users u ON u.id = r.reviewer_id
-       JOIN bookings b ON b.id = r.booking_id
-       JOIN service_requests sr ON sr.id = b.request_id
-       JOIN service_subcategories ss ON ss.id = sr.subcategory_id
+    `SELECT ${REVIEW_COLUMNS}
+       FROM reviews r ${REVIEW_JOINS}
       WHERE r.provider_id = $1 AND NOT r.is_hidden
       ORDER BY r.created_at DESC, r.id DESC
       LIMIT $2 OFFSET $3`,

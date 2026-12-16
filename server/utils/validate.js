@@ -1,5 +1,5 @@
-// Small validation helpers used by every file in validators/.
-// Each validator returns { value, errors }: value holds the cleaned data,
+// Small validation helpers used by every request DTO (dto/*.request.dto.js).
+// Each request DTO returns { value, errors }: value holds the cleaned data,
 // errors maps field names to messages the frontend can show next to inputs.
 import { env } from '../config/env.js';
 

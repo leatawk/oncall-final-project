@@ -2,6 +2,10 @@ import * as providers from '../repositories/provider.repository.js';
 import * as catalogue from '../repositories/catalogue.repository.js';
 import { Provider } from '../models/Provider.js';
 import { HttpError } from '../utils/httpError.js';
+import { env } from '../config/env.js';
+
+// Set for every sample account by database/samples/010_sample_logins.sql (development only)
+const SAMPLE_PASSWORD = 'SamplePass123';
 
 export async function search(filters) {
   let service = null;
@@ -51,7 +55,13 @@ export async function profile(id, point, viewer) {
   const row = await providers.findPublicProfile(id, point, viewer);
   if (!row) throw new HttpError(404, 'This professional does not exist or is not verified yet.');
   const [reviews, summary] = await Promise.all([providers.listReviews(id, 10), providers.reviewSummary(id)]);
-  return { ...Provider.fromProfileRow(row), reviews: reviews.map(mapReview), reviewSummary: mapSummary(summary) };
+  return {
+    ...Provider.fromProfileRow(row),
+    reviews: reviews.map(mapReview),
+    reviewSummary: mapSummary(summary),
+    // Development only: how to log in as a sample business to answer its messages
+    sampleLogin: row.is_sample && !env.isProduction ? { email: row.email, password: SAMPLE_PASSWORD } : null,
+  };
 }
 
 export const REVIEWS_PER_PAGE = 10;

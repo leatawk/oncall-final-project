@@ -36,9 +36,9 @@ export async function register(data) {
 export async function login(email, password) {
   const user = await users.findByEmail(email);
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-  // Sample accounts store an invalid hash, so bcrypt.compare is always false for them.
   if (!user || !ok) throw new HttpError(401, 'Incorrect email or password.');
-  if (user.isSample) throw new HttpError(401, 'Incorrect email or password.');
+  // Sample accounts can log in only in development (database/samples/010_sample_logins.sql)
+  if (user.isSample && env.isProduction) throw new HttpError(401, 'Incorrect email or password.');
   await users.touchLastLogin(user.id);
   return user;
 }
