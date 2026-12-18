@@ -1,9 +1,4 @@
-// Live updates to the browser with Server-Sent Events (built into Express and every
-// browser: no extra package). Each logged-in tab keeps one GET /api/events open; the
-// server pushes small JSON events (a new message, messages read, a request changed).
-// If the connection drops, the browser reconnects by itself and the pages also refresh
-// on a timer, so nothing is lost: all data stays in PostgreSQL.
-const clients = new Map(); // userId -> Set<res>
+const clients = new Map(); 
 const HEARTBEAT_MS = 25000;
 
 export function connect(userId, req, res) {

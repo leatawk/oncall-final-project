@@ -1,5 +1,3 @@
-// Messages between customers and businesses. Everything is stored in PostgreSQL;
-// live delivery uses the events stream (realtime.service.js).
 import { withTransaction } from '../config/database.js';
 import * as chat from '../repositories/chat.repository.js';
 import * as realtime from './realtime.service.js';
@@ -17,8 +15,6 @@ export async function unreadCount(userId) {
   return chat.unreadTotal(userId);
 }
 
-// Customer: write to a business (from its profile, or about one of their requests).
-// Business: write to a customer about a request that was sent to it.
 export async function start(user, { providerId, requestId }) {
   let customerId;
   if (user.role === 'customer') {
@@ -46,11 +42,6 @@ export async function get(userId, conversationId, { before } = {}) {
   return { conversation: ConversationDto.fromRow(row, userId), messages: messages.map(ConversationDto.message), hasMore };
 }
 
-// Saves the message. When a customer writes and the business has not answered anything yet in this
-// conversation (a new conversation, or an older one where the business never replied), the business's
-// automatic reply (if it is on) is saved right after it, in the same transaction. At most once per
-// conversation: the unique index messages_one_auto_reply_idx guarantees it.
-// A retry with the same clientRef stores nothing new and returns the message already saved.
 export async function send(userId, conversationId, body, clientRef = null) {
   const row = await chat.findForUser(userId, conversationId);
   if (!row) throw new HttpError(404, NOT_FOUND);

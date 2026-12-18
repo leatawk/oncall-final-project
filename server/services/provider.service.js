@@ -5,7 +5,6 @@ import { ReviewDto } from '../dto/review.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 import { env } from '../config/env.js';
 
-// Set for every sample account by database/samples/010_sample_logins.sql (development only)
 const SAMPLE_PASSWORD = 'SamplePass123';
 
 export async function search(filters) {
@@ -29,7 +28,6 @@ export async function search(filters) {
   };
 }
 
-// sort: 'rated' (best rated, weighted by the number of reviews) or 'popular' (most reviewed)
 export async function featured(sort = 'rated') {
   return (await providers.listFeatured(6, sort)).map(ProviderDto.fromSearchRow);
 }
@@ -43,7 +41,6 @@ export async function profile(id, point, viewer) {
     ...ProviderDto.fromProfileRow(row),
     reviews: reviews.map((r) => ReviewDto.fromRow(r, viewer?.id ?? null)),
     reviewSummary: ReviewDto.summary(summary),
-    // Development only: how to log in as a sample business to answer its messages
     sampleLogin: row.is_sample && !env.isProduction ? { email: row.email, password: SAMPLE_PASSWORD } : null,
   };
 }

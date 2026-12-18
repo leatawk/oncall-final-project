@@ -1,9 +1,3 @@
-// Address search and reverse geocoding with Photon (https://photon.komoot.io), which is
-// built on OpenStreetMap data. No API key is needed. The map itself is a Google Maps
-// iframe in the browser; this file never talks to Google.
-//
-// OpenStreetMap data is © OpenStreetMap contributors (ODbL). The frontend shows that
-// attribution wherever these results appear.
 import { HttpError } from '../utils/httpError.js';
 import { env } from '../config/env.js';
 
@@ -13,7 +7,6 @@ const COUNTRY = 'LB';
 const b = env.serviceBounds;
 const BBOX = `${b.minLng},${b.minLat},${b.maxLng},${b.maxLat}`; // Photon order: minLon,minLat,maxLon,maxLat
 
-// Short-lived memory cache so repeated keystrokes and map reloads do not hit Photon again.
 const cache = new Map();
 const CACHE_TTL_MS = 10 * 60 * 1000;
 function cached(key, compute) {

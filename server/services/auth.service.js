@@ -1,4 +1,3 @@
-// Registration, login and session tokens.
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
@@ -7,8 +6,6 @@ import * as users from '../repositories/user.repository.js';
 import * as business from '../repositories/business.repository.js';
 import { HttpError } from '../utils/httpError.js';
 
-// Compared against when the email does not exist, so a wrong email and a
-// wrong password take the same time (no hint about which accounts exist).
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', env.auth.bcryptRounds);
 
 export async function register(data) {

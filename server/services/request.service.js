@@ -1,4 +1,3 @@
-// Creating a service request and sending it to providers, in one transaction.
 import { withTransaction } from '../config/database.js';
 import * as requests from '../repositories/request.repository.js';
 import * as providers from '../repositories/provider.repository.js';
@@ -8,12 +7,11 @@ import * as notifications from '../repositories/notification.repository.js';
 import { ServiceRequestDto } from '../dto/serviceRequest.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
-export async function create(customerId, data) {
+export async function create(customerId, data) { // creates a new service request, finds matching providers, and sends them notifications
   const service = await catalogue.findSubcategoryById(data.subcategoryId);
   if (!service) throw new HttpError(400, 'Please choose a valid service.', { fields: { subcategoryId: 'Unknown service.' } });
 
   const requestId = await withTransaction(async (client) => {
-    // Location: a saved address owned by this customer, or coordinates checked by the validator
     let point = { lat: data.lat, lng: data.lng };
     let label = data.locationLabel;
     let fullAddress = data.locationAddress;
@@ -66,13 +64,12 @@ export async function create(customerId, data) {
   return get(customerId, requestId);
 }
 
-export async function get(customerId, requestId) {
+export async function get(customerId, requestId) { // returns the details of a service request for the given customer, or 404 if not found
   const row = await requests.findForCustomer(requestId, customerId);
-  // 404 (not 403) so nobody can probe which request ids exist
   if (!row) throw new HttpError(404, 'Request not found.');
   return ServiceRequestDto.fromRow(row);
 }
 
-export async function listMine(customerId) {
+export async function listMine(customerId) { // returns a list of service requests for the given customer, sorted by most recent, with the total count of matching requests
   return (await requests.listForCustomer(customerId)).map(ServiceRequestDto.fromRow);
 }

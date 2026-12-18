@@ -1,7 +1,3 @@
-// From request to review:
-//   provider sends a quotation -> customer accepts it (creates the booking) ->
-//   either side marks the job completed -> the customer reviews it once.
-// The rating shown on the business is recalculated by the database from the reviews.
 import { withTransaction } from '../config/database.js';
 import * as bookings from '../repositories/booking.repository.js';
 import * as notifications from '../repositories/notification.repository.js';
@@ -10,8 +6,6 @@ import { ProviderRequestDto } from '../dto/providerRequest.response.dto.js';
 import { HttpError } from '../utils/httpError.js';
 
 const BUCKETS = ['new', 'quoted', 'booked', 'done', 'closed'];
-
-// ---------- Provider: requests sent to me ----------
 
 export async function inbox(providerId, bucket) {
   const [rows, counts] = await Promise.all([bookings.listForProvider(providerId, bucket), bookings.countBuckets(providerId)]);
@@ -61,7 +55,6 @@ export async function decline(providerId, requestId) {
   return inboxItem(providerId, requestId);
 }
 
-// ---------- Customer: accept one quotation ----------
 
 export async function acceptQuotation(customerId, requestId, quotationId) {
   const result = await withTransaction(async (client) => {
@@ -85,7 +78,6 @@ export async function acceptQuotation(customerId, requestId, quotationId) {
   return result.bookingId;
 }
 
-// ---------- Either side: finish or cancel a booking ----------
 
 export async function complete(userId, bookingId) {
   const b = await withTransaction(async (client) => {
@@ -124,12 +116,10 @@ export async function cancel(userId, bookingId, reason) {
   return { requestId: b.request_id };
 }
 
-// ---------- Customer: one review per completed booking ----------
 
 export async function review(customerId, bookingId, { rating, comment }) {
   const b = await withTransaction(async (client) => {
     const booking = await bookings.lockBookingForParticipant(client, bookingId, customerId);
-    // Only the customer of this booking: providers (and anyone else) get "not found"
     if (!booking || booking.customer_id !== customerId) throw new HttpError(404, 'Booking not found.');
     if (booking.status !== 'completed') throw new HttpError(409, 'You can review a service once it is marked as completed.');
     try {
