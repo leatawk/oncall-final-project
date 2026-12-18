@@ -1,9 +1,7 @@
-// Builds the Express application (middleware + routes). No network listening
-// here, so the app can be imported by tests without opening a port.
-import express from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
-import cookieParser from 'cookie-parser';
+import express from 'express'; //expres creates the backend application
+import helmet from 'helmet'; //adds security headers to the backend application
+import cors from 'cors'; // controls which frontend applications can access the backend application
+import cookieParser from 'cookie-parser'; //reads cookies sent by the browser 
 import { env } from './config/env.js';
 import apiRoutes from './routes/index.js';
 import { apiLimiter } from './middleware/rateLimit.middleware.js';
