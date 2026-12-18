@@ -1,4 +1,3 @@
-// Customer <-> business messages. Only the two participants of a conversation can read or write it.
 import { Router } from 'express';
 import * as c from '../controllers/chat.controller.js';
 import { validate } from '../middleware/validation.middleware.js';

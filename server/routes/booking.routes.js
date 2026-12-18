@@ -1,4 +1,3 @@
-// A booking, from either side: mark the job completed, cancel it, or (customer) review it.
 import { Router } from 'express';
 import * as c from '../controllers/booking.controller.js';
 import { validate } from '../middleware/validation.middleware.js';

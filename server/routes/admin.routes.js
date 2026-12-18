@@ -1,4 +1,3 @@
-// Administrators only: business verification and review moderation.
 import { Router } from 'express';
 import * as c from '../controllers/admin.controller.js';
 import { validate } from '../middleware/validation.middleware.js';

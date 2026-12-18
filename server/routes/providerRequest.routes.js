@@ -1,5 +1,3 @@
-// Requests sent to the logged-in professional, and their quotations.
-import { Router } from 'express';
 import * as c from '../controllers/booking.controller.js';
 import { validate } from '../middleware/validation.middleware.js';
 import { requireAuth } from '../middleware/auth.middleware.js';

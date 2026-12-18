@@ -31,9 +31,9 @@ router.put('/me/auto-reply', ...own, validate(autoReplyDto), biz.setAutoReply);
 router.put('/me/logo', ...own, validate(logoDto), biz.setLogo);
 router.delete('/me/logo', ...own, biz.removeLogo);
 
-// Public listing (owners and administrators may also preview one that is waiting for approval)
+
 router.get('/:id', optionalAuth, validate(idParamDto, 'params'), validate(profileQueryDto, 'query'), c.profile);
-// Customers review any listed business: their own review, and writing one
+
 const customer = [requireAuth, requireRole('customer')];
 router.get('/:id/reviews/mine', ...customer, validate(idParamDto, 'params'), reviews.mine);
 router.post('/:id/reviews', ...customer, validate(idParamDto, 'params'), validate(reviewBodyDto), reviews.create);

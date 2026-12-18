@@ -5,7 +5,7 @@ import { requireAuth } from '../middleware/auth.middleware.js';
 import { geocodeLimiter } from '../middleware/rateLimit.middleware.js';
 import { searchPlacesDto, reverseGeocodeDto, addressDto, idParamDto } from '../dto/location.request.dto.js';
 
-// Public geocoding routes use Photon/OpenStreetMap. Saved addresses remain private.
+
 export const geocodeRouter = Router();
 geocodeRouter.get('/search', geocodeLimiter, validate(searchPlacesDto, 'query'), c.searchPlaces);
 geocodeRouter.get('/reverse', geocodeLimiter, validate(reverseGeocodeDto, 'query'), c.reverseGeocode);
