@@ -6,7 +6,7 @@ export async function searchPlaces(req, res) {
   res.json(await geocoding.searchPlaces(req.valid.q));
 }
 
-export async function reverseGeocode(req, res) {
+export async function reverseGeocode(req, res) { //returns the address for the given coordinates
   res.set('Cache-Control', 'public, max-age=300');
   res.json(await geocoding.reverseGeocode(req.valid.lat, req.valid.lng));
 }

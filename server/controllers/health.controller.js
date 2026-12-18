@@ -1,4 +1,3 @@
-// GET /api/health — proves the chain React -> Express -> PostgreSQL -> PostGIS.
 import { checkDatabase } from '../config/database.js';
 import { env } from '../config/env.js';
 import { isConfigured } from '../services/geocoding.service.js';
@@ -6,7 +5,6 @@ import { isConfigured } from '../services/geocoding.service.js';
 export async function getHealth(_req, res) {
   const startedAt = Date.now();
   const api = { uptimeSeconds: Math.round(process.uptime()), environment: env.nodeEnv };
-  // No Google API key is required: Photon handles search/reverse geocoding.
   const maps = { geocodingConfigured: isConfigured(), geocodingProvider: 'Photon / OpenStreetMap', mapPreviewProvider: 'Google Maps iframe' };
 
   try {

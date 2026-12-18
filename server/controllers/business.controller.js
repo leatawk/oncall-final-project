@@ -28,7 +28,6 @@ export async function removeLogo(req, res) {
   res.json({ business: await business.setLogo(req.user.id, null) });
 }
 
-// The image itself. Its URL changes whenever the logo changes (?v=...), so it can be cached.
 export async function logo(req, res) {
   const row = await business.getLogo(req.valid.id, req.user);
   res.set('Content-Type', row.logo_mime);

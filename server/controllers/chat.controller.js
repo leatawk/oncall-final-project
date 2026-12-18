@@ -1,18 +1,18 @@
 import * as chat from '../services/chat.service.js';
 
-export async function list(req, res) {
+export async function list(req, res) { //returns all conversations for the user
   res.json({ conversations: await chat.list(req.user.id) });
 }
 
-export async function unreadCount(req, res) {
+export async function unreadCount(req, res) { //returns the number of unread messages for the user
   res.json({ unread: await chat.unreadCount(req.user.id) });
 }
 
-export async function start(req, res) {
+export async function start(req, res) { //starts a new conversation with the given user, or returns the existing one if it already exists
   res.status(201).json(await chat.start(req.user, req.valid));
 }
 
-export async function get(req, res) {
+export async function get(req, res) { //returns all messages in a conversation, optionally filtered by a timestamp
   res.json(await chat.get(req.user.id, req.valid.id, { before: req.valid.before }));
 }
 
