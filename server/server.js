@@ -1,5 +1,3 @@
-// Entry point: creates the HTTP server, checks the database, starts listening.
-// Socket.IO will attach to `server` in the chat milestone.
 import http from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
